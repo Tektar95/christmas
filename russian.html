@@ -1,63 +1,917 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Russian Language Challenge • Classified</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Russian Challenge - Classified</title>
+
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#182940,#050a13 70%);color:#ecf7ff;display:grid;place-items:center;overflow:hidden}.screen{width:min(100%,960px);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;position:relative;text-align:center}.hidden{display:none!important}.card{width:min(100%,690px);padding:clamp(25px,5vw,55px);border:1px solid #4f77977d;background:#0a1726d9;box-shadow:0 20px 90px #0009,0 0 50px #1c96de19;border-radius:22px}.eyebrow{color:#62d4f8;font-size:.75rem;letter-spacing:.3em;font-weight:800;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.13;margin:20px 0}h2{font-size:clamp(1.5rem,4vw,2.4rem)}p{color:#bbcad9;line-height:1.6}.russian{font-size:clamp(1.3rem,3vw,2rem);color:#8fe6fa;font-weight:800;margin:22px 0 6px}.phonetic{color:#9bafc5;margin-top:0}button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:15px 22px;background:#44c8f0;color:#03131e;font-weight:800;box-shadow:0 7px 25px #24b4ed24}button:hover{background:#93e5ff}button:focus-visible,input:focus-visible{outline:3px solid #ffde6c;outline-offset:3px}button.secondary{color:#cae8fa;background:#1b3449;border:1px solid #54738c;box-shadow:none}.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}.status{min-height:2.5em;color:#ffdb80;margin-top:18px}.tiny{font-size:.82rem;color:#96aabe}.mic{font-size:1.3rem;margin-right:7px}.listening{animation:pulse 1s infinite alternate}@keyframes pulse{from{box-shadow:0 0 4px #45e5fc}to{box-shadow:0 0 25px #45e5fc,0 0 60px #45e5fc66}}#alert{position:fixed;inset:0;z-index:10;width:100%;height:100%;background:#0b0003;overflow:hidden}.alarm-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:1vw;padding:2vw}.light{border-radius:50%;background:radial-gradient(circle,#fff 0%,#ff5555 20%,#b30012 45%,#330006 80%);filter:drop-shadow(0 0 28px red);animation:blink .35s steps(2,end) infinite alternate}.light:nth-child(2n){animation-delay:-.18s}.light:nth-child(3n){animation-duration:.5s}@keyframes blink{from{opacity:.07;transform:scale(.65)}to{opacity:1;transform:scale(1)}}.alert-copy{position:absolute;inset:0;display:flex;place-content:center;align-items:center;flex-direction:column;background:#15000077;text-shadow:0 0 20px #ff0022;font-weight:1000;font-size:clamp(2.5rem,9vw,7rem);letter-spacing:.1em;color:white}.alert-copy small{font-size:clamp(1rem,3vw,2rem);color:#fff2f2;letter-spacing:.3em}.video-screen{position:fixed;inset:0;z-index:11;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px}.video-screen video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}.media-fallback{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);background:#06121fe8;padding:14px;border:1px solid #667c8c;border-radius:12px;width:min(90%,420px)}.media-fallback button{margin:6px}.blackout{position:fixed;inset:0;background:#000;z-index:12}.login-shell{width:min(100%,940px);display:grid;grid-template-columns:1fr minmax(180px,240px);align-items:center;gap:45px}.login-card{background:#08141feb;border:1px solid #30738a;border-radius:20px;padding:36px;text-align:left;box-shadow:0 0 70px #0498bf18}.login-title{font-size:2rem;margin:10px 0}.field{display:block;font-size:.82rem;color:#a7d6df;margin-top:20px;letter-spacing:.06em}.field input{width:100%;margin-top:7px;background:#07101a;border:1px solid #40677d;border-radius:9px;color:white;padding:14px;font:inherit}.login-card button{width:100%;margin-top:24px}.sticky{background:#ffe47b;color:#262112;text-align:left;padding:25px 21px;transform:rotate(5deg);font-size:1.05rem;line-height:1.55;box-shadow:6px 13px 25px #0008;font-family:'Comic Sans MS','Segoe Print',cursive}.sticky strong{display:block;margin-bottom:12px}.login-error{color:#ff9292;min-height:22px}.topcode{font-family:monospace;color:#5f91a1;letter-spacing:.15em}.skip{position:absolute;right:18px;bottom:15px;z-index:15;font-size:.75rem}.escape{position:fixed;right:15px;top:15px;z-index:30;background:#101b2ae8;color:#fff;border:1px solid #617284;padding:8px 12px;font-size:.75rem}@media(max-width:650px){.login-shell{grid-template-columns:1fr;gap:25px}.sticky{width:min(100%,290px);justify-self:center;transform:rotate(2deg)}.login-card{padding:25px}.screen{padding:26px 16px}}@media(prefers-reduced-motion:reduce){.light,.listening{animation:none!important}.light{opacity:1}}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #050b14;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+h1 {
+    font-size: clamp(28px, 5vw, 52px);
+}
+
+p {
+    color: #bdcbd8;
+    line-height: 1.6;
+}
+
+button {
+    background: #00c8ff;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: bold;
+    margin: 10px;
+}
+
+button:hover {
+    background: #83e8ff;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #ffd65c;
+    outline-offset: 3px;
+}
+
+.card {
+    background: #101e30;
+    border: 1px solid #294c69;
+    padding: 35px;
+    border-radius: 20px;
+    max-width: 650px;
+    width: 100%;
+    box-shadow: 0 0 50px #0088ff22;
+}
+
+.russian {
+    font-size: 28px;
+    color: #79e4ff;
+    margin: 30px 0 10px;
+}
+
+.phonetic {
+    color: #aabac9;
+}
+
+.status {
+    margin-top: 20px;
+    color: #ffda78;
+    min-height: 40px;
+}
+
+input {
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #46627d;
+    background: #07111f;
+    color: white;
+    font-size: 17px;
+    width: 100%;
+    margin: 10px 0;
+}
+
+#textForm {
+    margin-top: 20px;
+}
+
+/* RED ALERT */
+
+#alert {
+    position: fixed;
+    inset: 0;
+    background: #160000;
+    z-index: 10;
+    overflow: hidden;
+}
+
+.lights {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 15px;
+    padding: 20px;
+}
+
+.light {
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        white 0%,
+        #ff5555 20%,
+        red 45%,
+        #390000 80%
+    );
+    box-shadow: 0 0 50px red;
+    animation: blink 0.35s infinite alternate;
+}
+
+.light:nth-child(even) {
+    animation-delay: 0.2s;
+}
+
+@keyframes blink {
+    from {
+        opacity: 0.08;
+        transform: scale(0.7);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.alertText {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #0006;
+    font-size: clamp(35px, 10vw, 100px);
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 30px red;
+}
+
+.alertText small {
+    font-size: 20px;
+    margin: 15px;
+}
+
+/* VIDEO */
+
+.videoScreen {
+    position: fixed;
+    inset: 0;
+    background: black;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#black {
+    position: fixed;
+    inset: 0;
+    background: black;
+    z-index: 12;
+}
+
+#boot {
+    position: fixed;
+    inset: 0;
+    background: black;
+    z-index: 13;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#boot img {
+    max-width: 100%;
+    max-height: 100vh;
+    object-fit: contain;
+}
+
+.fallback {
+    position: absolute;
+    bottom: 25px;
+    background: #102030ee;
+    border: 1px solid #53718a;
+    padding: 20px;
+    border-radius: 12px;
+    width: min(90%, 420px);
+}
+
+/* LOGIN */
+
+#login {
+    background:
+        radial-gradient(circle at center, #163449, #020811);
+}
+
+.loginLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) 240px;
+    gap: 45px;
+    align-items: center;
+    max-width: 850px;
+    width: 100%;
+}
+
+.loginBox {
+    background: #091522;
+    border: 1px solid #247389;
+    padding: 35px;
+    border-radius: 18px;
+    text-align: left;
+    box-shadow: 0 0 45px #00c8ff19;
+}
+
+.loginBox h2 {
+    color: #6be5ff;
+}
+
+.loginBox label {
+    display: block;
+    margin-top: 15px;
+    color: #b8dce7;
+}
+
+.loginBox button {
+    width: 100%;
+    margin: 20px 0 0;
+}
+
+.sticky {
+    background: #ffe477;
+    color: #24200b;
+    padding: 25px;
+    transform: rotate(5deg);
+    font-family: "Comic Sans MS", cursive;
+    font-size: 18px;
+    text-align: left;
+    line-height: 1.6;
+    box-shadow: 8px 12px 25px #0009;
+}
+
+#error {
+    color: #ff7777;
+    margin-top: 15px;
+}
+
+/* RESTART */
+
+#restart {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 30;
+    background: #162638;
+    color: white;
+    border: 1px solid #556e83;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+/* MOBILE */
+
+@media(max-width: 700px) {
+    .loginLayout {
+        grid-template-columns: 1fr;
+    }
+
+    .sticky {
+        width: min(100%, 290px);
+        justify-self: center;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .light {
+        animation: none;
+    }
+}
 </style>
 </head>
+
 <body>
-<button id="restart" type="button" class="escape" title="Restart the experience">↻ Restart</button>
-<main>
+
+<button id="restart" type="button">↻ Restart</button>
+
+<!-- RUSSIAN CHALLENGE -->
+
 <section id="challenge" class="screen">
-<div class="card"><div class="eyebrow">Language verification · Level 01</div>
-<h1>How do you say<br>“Hello my name is...”<br>in Russian?</h1>
-<p>Say the phrase in Russian to unlock the next step.</p>
-<div class="russian">Привет, меня зовут Анастасия.</div>
-<p class="phonetic">Privyet, menya zovut Anastasiya</p>
-<div class="controls"><button id="speak" type="button"><span class="mic">🎙</span> Speak Russian</button><button id="tryText" class="secondary" type="button">Can't use your mic?</button></div>
-<form id="textForm" class="hidden" style="margin-top:20px"><label for="spokenText">Type what you said in Russian</label><input id="spokenText" style="width:100%;margin-top:10px;padding:12px;background:#111f30;color:#fff;border:1px solid #6b8496;border-radius:8px" autocomplete="off" placeholder="Привет, меня зовут..."><button type="submit" style="margin-top:12px">Submit phrase</button></form>
-<div class="status" id="status" role="status" aria-live="polite">Press the microphone button to begin.</div><p class="tiny">Microphone access may require HTTPS or localhost. Sound on for the surprise!</p>
-</div></section>
-<section id="alert" class="hidden" aria-label="Intruder alert"><div class="alarm-grid" id="lights"></div><div class="alert-copy"><small>⚠ SECURITY BREACH ⚠</small>SPY ALERT<small>IDENTITY COMPROMISED</small></div></section>
-<section id="spy" class="video-screen hidden"><video id="spyVideo" playsinline preload="auto" src="spyalert.mp4"></video><div id="spyFallback" class="media-fallback hidden"><p id="spyMessage">Could not automatically play spyalert.mp4.</p><button type="button" id="replaySpy">Play video</button><button type="button" class="secondary" id="skipSpy">Continue</button></div></section>
-<section id="black" class="blackout hidden" aria-label="Black screen"></section>
-<section id="boot" class="video-screen hidden"><video id="bootVideo" playsinline preload="auto" src="booting.gif"></video><div id="bootFallback" class="media-fallback hidden"><p id="bootMessage">Could not automatically play booting.gif.</p><button type="button" id="replayBoot">Play video</button><button type="button" class="secondary" id="skipBoot">Continue</button></div></section>
-<section id="login" class="screen hidden"><div class="login-shell"><div class="login-card"><div class="topcode">SECURE TERMINAL // 002</div><h2 class="login-title">Authentication required</h2><p>Restricted access. Enter your credentials to proceed.</p><form id="loginForm"><label class="field" for="username">USERNAME</label><input id="username" autocomplete="off" required><label class="field" for="password">PASSWORD</label><input id="password" type="password" required><button type="submit">UNLOCK ACCESS →</button><div id="loginError" class="login-error" role="status" aria-live="polite"></div></form></div><aside class="sticky" aria-label="Sticky note with login hint"><strong>📝 Don't forget!</strong>username Admin<br><br>password is the name of the gift Ana got for christmas</aside></div></section>
-</main>
-<audio id="alarm" src="alert.mp3" preload="auto" loop></audio>
+
+    <div class="card">
+
+        <p>CLASSIFIED LANGUAGE TEST</p>
+
+        <h1>
+            How do you say<br>
+            "Hello my name is..."<br>
+            in Russian?
+        </h1>
+
+        <p>Speak the Russian phrase to continue.</p>
+
+        <div class="russian">
+            Привет, меня зовут Анастасия.
+        </div>
+
+        <p class="phonetic">
+            Privyet, menya zovut Anastasiya
+        </p>
+
+        <button id="speak" type="button">
+            🎤 Speak Russian
+        </button>
+
+        <button id="showText" type="button">
+            Can't use microphone?
+        </button>
+
+        <form id="textForm" class="hidden">
+
+            <input
+                id="spokenText"
+                placeholder="Type Russian phrase..."
+                autocomplete="off"
+            >
+
+            <button type="submit">
+                Submit
+            </button>
+
+        </form>
+
+        <div id="status" class="status" role="status" aria-live="polite">
+            Press the microphone button.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- RED ALERT -->
+
+<section id="alert" class="hidden">
+
+    <div class="lights" id="lights"></div>
+
+    <div class="alertText">
+        <small>⚠ SECURITY BREACH ⚠</small>
+        SPY ALERT
+        <small>IDENTITY COMPROMISED</small>
+    </div>
+
+</section>
+
+<!-- SPY VIDEO -->
+
+<section id="spy" class="videoScreen hidden">
+
+    <video
+        id="spyVideo"
+        src="spyalert.mp4"
+        playsinline
+        preload="auto">
+    </video>
+
+    <div id="spyFallback" class="fallback hidden">
+
+        <p id="spyMessage">
+            Video could not start.
+        </p>
+
+        <button id="playSpy" type="button">
+            ▶ Play video
+        </button>
+
+        <button id="skipSpy" type="button">
+            Continue
+        </button>
+
+    </div>
+
+</section>
+
+<!-- BLACK SCREEN -->
+
+<section id="black" class="hidden"></section>
+
+<!-- BOOTING GIF -->
+
+<section id="boot" class="hidden">
+
+    <img
+        id="bootImage"
+        src="booting.gif"
+        alt="System booting"
+    >
+
+</section>
+
+<!-- LOGIN -->
+
+<section id="login" class="screen hidden">
+
+    <div class="loginLayout">
+
+        <div class="loginBox">
+
+            <p>SECURE TERMINAL // 002</p>
+
+            <h2>Authentication Required</h2>
+
+            <p>
+                Restricted access.
+                Enter your credentials.
+            </p>
+
+            <form id="loginForm">
+
+                <label for="username">
+                    USERNAME
+                </label>
+
+                <input
+                    id="username"
+                    required
+                    autocomplete="off"
+                >
+
+                <label for="password">
+                    PASSWORD
+                </label>
+
+                <input
+                    id="password"
+                    type="password"
+                    required
+                >
+
+                <button type="submit">
+                    UNLOCK ACCESS →
+                </button>
+
+            </form>
+
+            <div id="error" role="status"></div>
+
+        </div>
+
+        <aside class="sticky">
+
+            <strong>📝 Don't forget!</strong>
+
+            <br><br>
+
+            username Admin
+
+            <br><br>
+
+            password is the name of the gift Ana got for christmas
+
+        </aside>
+
+    </div>
+
+</section>
+
+<!-- AUDIO -->
+
+<audio
+    id="alarm"
+    src="alert.mp3"
+    preload="auto"
+    loop>
+</audio>
+
 <script>
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id);
-const stages=['challenge','alert','spy','black','boot','login'];
-let stage='challenge',timer=null,rec=null;
-function show(name){stage=name;for(const id of stages)$(id).classList.toggle('hidden',id!==name)}
-function schedule(fn,ms){clearTimeout(timer);timer=setTimeout(fn,ms)}
-const alarm=$('alarm'),spy=$('spyVideo'),boot=$('bootVideo');
-alarm.volume=.85;
-function stopMedia(){alarm.pause();alarm.currentTime=0;for(const v of [spy,boot]){v.pause();try{v.currentTime=0}catch(e){}}}
-function reset(){clearTimeout(timer);if(rec){try{rec.abort()}catch(e){}rec=null}stopMedia();$('spyFallback').classList.add('hidden');$('bootFallback').classList.add('hidden');$('speak').classList.remove('listening');$('speak').disabled=false;$('status').textContent='Press the microphone button to begin.';$('loginError').textContent='';show('challenge')}
-$('restart').addEventListener('click',reset);
-for(let i=0;i<20;i++){const d=document.createElement('div');d.className='light';$('lights').appendChild(d)}
-const normalize=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-я\s]/g,' ').replace(/\s+/g,' ').trim();
-function valid(s){let t=normalize(s);return /(?:^| )привет(?: |$)/.test(t)&&/меня\s+зовут/.test(t) || /здравствуй(?:те)?\s+меня\s+зовут/.test(t)}
-function checkPhrase(s){if(stage!=='challenge')return; if(valid(s)){triggerAlarm()}else{$('status').textContent='Heard: “'+s+'”. Try saying: Привет, меня зовут Анастасия.';$('speak').disabled=false;}}
-function triggerAlarm(){if(stage!=='challenge')return;if(rec){try{rec.abort()}catch(e){}rec=null}show('alert');alarm.currentTime=0;alarm.play().catch(()=>{});schedule(()=>beginVideo('spy'),3300)}
-const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!Speech){$('status').textContent='Speech recognition is unavailable in this browser. Use the text option.'}
-$('speak').addEventListener('click',()=>{if(!Speech){$('textForm').classList.remove('hidden');return}if(rec){try{rec.abort()}catch(e){}}const r=new Speech();rec=r;r.lang='ru-RU';r.interimResults=false;r.continuous=false;r.maxAlternatives=3;$('speak').disabled=true;$('speak').classList.add('listening');$('status').textContent='Listening… speak now!';r.onresult=e=>{const choices=[];for(const result of e.results){for(let i=0;i<result.length;i++)choices.push(result[i].transcript)}const hit=choices.find(valid);checkPhrase(hit||choices[0]||'')};r.onerror=e=>{if(stage!=='challenge')return;$('status').textContent='Microphone error: '+e.error+'. You can try again or type the phrase.';$('speak').disabled=false};r.onend=()=>{if(rec===r)rec=null;$('speak').classList.remove('listening');if(stage==='challenge')$('speak').disabled=false};try{r.start()}catch(e){$('status').textContent='Could not start microphone. Try again.';$('speak').disabled=false}});
-$('tryText').addEventListener('click',()=>{$('textForm').classList.toggle('hidden');$('spokenText').focus()});$('textForm').addEventListener('submit',e=>{e.preventDefault();checkPhrase($('spokenText').value)});
-function beginVideo(which){const isSpy=which==='spy',v=isSpy?spy:boot,fall=$(isSpy?'spyFallback':'bootFallback');show(which);fall.classList.add('hidden');try{v.currentTime=0}catch(e){};v.play().catch(()=>{fall.classList.remove('hidden')})}
-function finishSpy(){if(stage!=='spy')return;spy.pause();alarm.pause();show('black');schedule(()=>beginVideo('boot'),3000)}
-function finishBoot(){if(stage!=='boot')return;boot.pause();show('login');$('username').focus()}
-spy.addEventListener('ended',finishSpy);boot.addEventListener('ended',finishBoot);
-spy.addEventListener('error',()=>{if(stage==='spy')$('spyFallback').classList.remove('hidden')});boot.addEventListener('error',()=>{if(stage==='boot')$('bootFallback').classList.remove('hidden')});
-$('replaySpy').addEventListener('click',()=>beginVideo('spy'));$('replayBoot').addEventListener('click',()=>beginVideo('boot'));$('skipSpy').addEventListener('click',finishSpy);$('skipBoot').addEventListener('click',finishBoot);
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();const u=$('username').value.trim(),p=$('password').value;if(u==='Admin'&&p==='Vegeta'){window.location.href='meatball.html'}else{$('loginError').textContent='ACCESS DENIED. Check the sticky note and try again.';$('password').value='';$('password').focus()}});
+(() => {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const stages = [
+        "challenge",
+        "alert",
+        "spy",
+        "black",
+        "boot",
+        "login"
+    ];
+
+    let stage = "challenge";
+    let timer = null;
+    let recognition = null;
+    let session = 0;
+
+    const alarm = $("alarm");
+    const spyVideo = $("spyVideo");
+
+    alarm.volume = 0.85;
+
+    // SCREEN MANAGEMENT
+
+    function show(name) {
+        stage = name;
+
+        stages.forEach(id => {
+            $(id).classList.toggle(
+                "hidden",
+                id !== name
+            );
+        });
+    }
+
+    function schedule(callback, delay) {
+        clearTimeout(timer);
+        const currentSession = session;
+
+        timer = setTimeout(() => {
+            if (currentSession === session) {
+                callback();
+            }
+        }, delay);
+    }
+
+    // RESET
+
+    function reset() {
+        session++;
+        clearTimeout(timer);
+
+        if (recognition) {
+            try {
+                recognition.abort();
+            } catch (e) {}
+            recognition = null;
+        }
+
+        alarm.pause();
+        alarm.currentTime = 0;
+
+        spyVideo.pause();
+
+        try {
+            spyVideo.currentTime = 0;
+        } catch (e) {}
+
+        $("spyFallback").classList.add("hidden");
+
+        $("speak").disabled = false;
+
+        $("status").textContent =
+            "Press the microphone button.";
+
+        $("error").textContent = "";
+
+        $("loginForm").reset();
+
+        $("textForm").classList.add("hidden");
+
+        show("challenge");
+    }
+
+    $("restart").addEventListener("click", reset);
+
+    // CREATE RED LIGHTS
+
+    for (let i = 0; i < 20; i++) {
+        const light = document.createElement("div");
+        light.className = "light";
+        $("lights").appendChild(light);
+    }
+
+    // CHECK RUSSIAN PHRASE
+
+    function normalize(text) {
+        return text
+            .toLowerCase()
+            .replace(/ё/g, "е")
+            .replace(/[^а-я\s]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function isCorrect(text) {
+        const phrase = normalize(text);
+
+        return (
+            /\bпривет\b/.test(phrase) &&
+            /меня\s+зовут/.test(phrase)
+        ) || (
+            /здравствуйте?/.test(phrase) &&
+            /меня\s+зовут/.test(phrase)
+        );
+    }
+
+    function checkPhrase(text) {
+        if (stage !== "challenge") return;
+
+        if (isCorrect(text)) {
+            startAlert();
+        } else {
+            $("status").textContent =
+                "Heard: " + text +
+                ". Try: Привет, меня зовут Анастасия.";
+
+            $("speak").disabled = false;
+        }
+    }
+
+    // SPEECH RECOGNITION
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        $("status").textContent =
+            "Speech recognition is not supported. Use the text option.";
+    }
+
+    $("speak").addEventListener("click", () => {
+
+        if (!SpeechRecognition) {
+            $("textForm").classList.remove("hidden");
+            return;
+        }
+
+        if (recognition) {
+            try {
+                recognition.abort();
+            } catch (e) {}
+        }
+
+        const rec = new SpeechRecognition();
+        recognition = rec;
+
+        rec.lang = "ru-RU";
+        rec.continuous = false;
+        rec.interimResults = false;
+        rec.maxAlternatives = 5;
+
+        const currentSession = session;
+
+        $("speak").disabled = true;
+
+        $("status").textContent =
+            "🎤 Listening... Speak Russian!";
+
+        rec.onresult = event => {
+
+            if (
+                currentSession !== session ||
+                stage !== "challenge"
+            ) return;
+
+            const alternatives = [];
+
+            for (const result of event.results) {
+                for (let i = 0; i < result.length; i++) {
+                    alternatives.push(
+                        result[i].transcript
+                    );
+                }
+            }
+
+            const correct = alternatives.find(isCorrect);
+
+            checkPhrase(
+                correct || alternatives[0] || ""
+            );
+        };
+
+        rec.onerror = event => {
+
+            if (
+                currentSession !== session ||
+                stage !== "challenge"
+            ) return;
+
+            $("status").textContent =
+                "Microphone error: " + event.error +
+                ". Try again or use text input.";
+
+            $("speak").disabled = false;
+        };
+
+        rec.onend = () => {
+
+            if (recognition === rec) {
+                recognition = null;
+            }
+
+            if (
+                currentSession === session &&
+                stage === "challenge"
+            ) {
+                $("speak").disabled = false;
+            }
+        };
+
+        try {
+            rec.start();
+        } catch (e) {
+            $("status").textContent =
+                "Could not start microphone.";
+
+            $("speak").disabled = false;
+        }
+    });
+
+    // TEXT BACKUP
+
+    $("showText").addEventListener("click", () => {
+        $("textForm").classList.toggle("hidden");
+
+        if (!$("textForm").classList.contains("hidden")) {
+            $("spokenText").focus();
+        }
+    });
+
+    $("textForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        checkPhrase($("spokenText").value);
+    });
+
+    // START RED ALERT
+
+    function startAlert() {
+
+        if (stage !== "challenge") return;
+
+        if (recognition) {
+            try {
+                recognition.abort();
+            } catch (e) {}
+            recognition = null;
+        }
+
+        show("alert");
+
+        alarm.currentTime = 0;
+
+        alarm.play().catch(() => {
+            console.warn("Alarm audio was blocked.");
+        });
+
+        schedule(startSpyVideo, 3300);
+    }
+
+    // SPY VIDEO
+
+    function startSpyVideo() {
+
+        show("spy");
+
+        $("spyFallback").classList.add("hidden");
+
+        try {
+            spyVideo.currentTime = 0;
+        } catch (e) {}
+
+        const currentSession = session;
+
+        spyVideo.play().catch(() => {
+
+            if (
+                currentSession === session &&
+                stage === "spy"
+            ) {
+                showSpyFallback(
+                    "Could not play spyalert.mp4."
+                );
+            }
+        });
+
+        // Safety fallback if video never starts or ends
+        schedule(() => {
+            if (stage === "spy") {
+                showSpyFallback(
+                    "Video is taking too long. You can continue."
+                );
+            }
+        }, 20000);
+    }
+
+    function showSpyFallback(message) {
+        $("spyMessage").textContent = message;
+        $("spyFallback").classList.remove("hidden");
+    }
+
+    spyVideo.addEventListener("ended", finishSpy);
+
+    spyVideo.addEventListener("error", () => {
+        if (stage === "spy") {
+            showSpyFallback(
+                "spyalert.mp4 was not found or could not be played."
+            );
+        }
+    });
+
+    $("playSpy").addEventListener(
+        "click",
+        startSpyVideo
+    );
+
+    $("skipSpy").addEventListener(
+        "click",
+        finishSpy
+    );
+
+    // BLACK SCREEN
+
+    function finishSpy() {
+
+        if (stage !== "spy") return;
+
+        spyVideo.pause();
+
+        alarm.pause();
+
+        show("black");
+
+        schedule(startBoot, 3000);
+    }
+
+    // BOOTING GIF
+
+    function startBoot() {
+
+        show("boot");
+
+        // Reload GIF to restart the animation
+        const image = $("bootImage");
+
+        image.src = "booting.gif?t=" + Date.now();
+
+        // GIF images do not have an ended event.
+        // Continue after 5 seconds.
+
+        schedule(showLogin, 5000);
+    }
+
+    // LOGIN
+
+    function showLogin() {
+
+        show("login");
+
+        $("username").focus();
+    }
+
+    $("loginForm").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const username = $("username").value.trim();
+        const password = $("password").value;
+
+        if (
+            username === "Admin" &&
+            password === "Vegeta"
+        ) {
+
+            window.location.href = "meatball.html";
+
+        } else {
+
+            $("error").textContent =
+                "ACCESS DENIED! Incorrect credentials.";
+
+            $("password").value = "";
+            $("password").focus();
+        }
+    });
+
 })();
 </script>
+
 </body>
 </html>
