@@ -617,17 +617,17 @@ video {
             .trim();
     }
 
-    function isCorrect(text) {
-        const phrase = normalize(text);
+   function isCorrect(text) {
+    const phrase = normalize(text);
 
-        return (
-            /\bпривет\b/.test(phrase) &&
-            /меня\s+зовут/.test(phrase)
-        ) || (
-            /здравствуйте?/.test(phrase) &&
-            /меня\s+зовут/.test(phrase)
-        );
-    }
+    const hasGreeting =
+        /(?:^|\s)(привет|здравствуй|здравствуйте)(?=\s|$)/.test(phrase);
+
+    const hasIntroduction =
+        /меня\s+зовут/.test(phrase);
+
+    return hasGreeting && hasIntroduction;
+}
 
     function checkPhrase(text) {
         if (stage !== "challenge") return;
