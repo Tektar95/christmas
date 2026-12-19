@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -187,6 +188,8 @@ video {
     object-fit: contain;
 }
 
+/* BLACK SCREEN */
+
 #black {
     position: fixed;
     inset: 0;
@@ -194,20 +197,45 @@ video {
     z-index: 12;
 }
 
+/* BOOTING SCREEN */
+
 #boot {
     position: fixed;
     inset: 0;
     background: black;
     z-index: 13;
+
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+
+    gap: 25px;
+    padding: 20px;
 }
 
 #boot img {
     max-width: 100%;
-    max-height: 100vh;
+    max-height: calc(100vh - 120px);
     object-fit: contain;
+}
+
+#bootText {
+    color: #00ff66;
+    font-family: monospace;
+    font-size: clamp(18px, 4vw, 28px);
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px #00ff66;
+    animation: bootPulse 1s infinite alternate;
+}
+
+@keyframes bootPulse {
+    from {
+        opacity: 0.5;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 .fallback {
@@ -218,6 +246,7 @@ video {
     padding: 20px;
     border-radius: 12px;
     width: min(90%, 420px);
+    z-index: 20;
 }
 
 /* LOGIN */
@@ -309,7 +338,8 @@ video {
 }
 
 @media(prefers-reduced-motion: reduce) {
-    .light {
+    .light,
+    #bootText {
         animation: none;
     }
 }
@@ -366,7 +396,8 @@ video {
 
         </form>
 
-        <div id="status" class="status" role="status" aria-live="polite">
+        <div id="status" class="status"
+             role="status" aria-live="polite">
             Press the microphone button.
         </div>
 
@@ -430,6 +461,26 @@ video {
         src="booting.gif"
         alt="System booting"
     >
+
+    <div id="bootText">
+        REBOOTING SYSTEM...
+    </div>
+
+    <div id="completeFallback" class="fallback hidden">
+
+        <p id="completeMessage">
+            Completion audio could not start.
+        </p>
+
+        <button id="playComplete" type="button">
+            ▶ Play audio
+        </button>
+
+        <button id="skipComplete" type="button">
+            Continue to Login
+        </button>
+
+    </div>
 
 </section>
 
@@ -500,13 +551,19 @@ video {
 
 </section>
 
-<!-- AUDIO -->
+<!-- AUDIO FILES -->
 
 <audio
     id="alarm"
     src="alert.mp3"
     preload="auto"
     loop>
+</audio>
+
+<audio
+    id="completeAudio"
+    src="complete.mp4"
+    preload="auto">
 </audio>
 
 <script>
@@ -529,14 +586,21 @@ video {
     let recognition = null;
     let session = 0;
 
+    // BOOT SETTINGS
+
+    // Change this value to match the length of booting.gif.
+    const BOOT_DURATION = 5000;
+
     const alarm = $("alarm");
     const spyVideo = $("spyVideo");
+    const completeAudio = $("completeAudio");
 
     alarm.volume = 0.85;
 
     // SCREEN MANAGEMENT
 
     function show(name) {
+
         stage = name;
 
         stages.forEach(id => {
@@ -548,31 +612,43 @@ video {
     }
 
     function schedule(callback, delay) {
+
         clearTimeout(timer);
+
         const currentSession = session;
 
         timer = setTimeout(() => {
+
             if (currentSession === session) {
                 callback();
             }
+
         }, delay);
     }
 
     // RESET
 
     function reset() {
+
         session++;
+
         clearTimeout(timer);
 
         if (recognition) {
+
             try {
                 recognition.abort();
             } catch (e) {}
+
             recognition = null;
         }
 
+        // Stop alarm
+
         alarm.pause();
         alarm.currentTime = 0;
+
+        // Stop spy video
 
         spyVideo.pause();
 
@@ -580,7 +656,18 @@ video {
             spyVideo.currentTime = 0;
         } catch (e) {}
 
+        // Stop completion audio
+
+        completeAudio.pause();
+
+        try {
+            completeAudio.currentTime = 0;
+        } catch (e) {}
+
+        // Reset fallback screens
+
         $("spyFallback").classList.add("hidden");
+        $("completeFallback").classList.add("hidden");
 
         $("speak").disabled = false;
 
@@ -601,14 +688,18 @@ video {
     // CREATE RED LIGHTS
 
     for (let i = 0; i < 20; i++) {
+
         const light = document.createElement("div");
+
         light.className = "light";
+
         $("lights").appendChild(light);
     }
 
     // CHECK RUSSIAN PHRASE
 
     function normalize(text) {
+
         return text
             .toLowerCase()
             .replace(/ё/g, "е")
@@ -617,24 +708,29 @@ video {
             .trim();
     }
 
-   function isCorrect(text) {
-    const phrase = normalize(text);
+    function isCorrect(text) {
 
-    const hasGreeting =
-        /(?:^|\s)(привет|здравствуй|здравствуйте)(?=\s|$)/.test(phrase);
+        const phrase = normalize(text);
 
-    const hasIntroduction =
-        /меня\s+зовут/.test(phrase);
+        const hasGreeting =
+            /(?:^|\s)(привет|здравствуй|здравствуйте)(?=\s|$)/.test(phrase);
 
-    return hasGreeting && hasIntroduction;
-}
+        const hasIntroduction =
+            /меня\s+зовут/.test(phrase);
+
+        return hasGreeting && hasIntroduction;
+    }
 
     function checkPhrase(text) {
+
         if (stage !== "challenge") return;
 
         if (isCorrect(text)) {
+
             startAlert();
+
         } else {
+
             $("status").textContent =
                 "Heard: " + text +
                 ". Try: Привет, меня зовут Анастасия.";
@@ -650,6 +746,7 @@ video {
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
+
         $("status").textContent =
             "Speech recognition is not supported. Use the text option.";
     }
@@ -657,17 +754,21 @@ video {
     $("speak").addEventListener("click", () => {
 
         if (!SpeechRecognition) {
+
             $("textForm").classList.remove("hidden");
+
             return;
         }
 
         if (recognition) {
+
             try {
                 recognition.abort();
             } catch (e) {}
         }
 
         const rec = new SpeechRecognition();
+
         recognition = rec;
 
         rec.lang = "ru-RU";
@@ -692,7 +793,9 @@ video {
             const alternatives = [];
 
             for (const result of event.results) {
+
                 for (let i = 0; i < result.length; i++) {
+
                     alternatives.push(
                         result[i].transcript
                     );
@@ -735,8 +838,11 @@ video {
         };
 
         try {
+
             rec.start();
+
         } catch (e) {
+
             $("status").textContent =
                 "Could not start microphone.";
 
@@ -747,6 +853,7 @@ video {
     // TEXT BACKUP
 
     $("showText").addEventListener("click", () => {
+
         $("textForm").classList.toggle("hidden");
 
         if (!$("textForm").classList.contains("hidden")) {
@@ -755,6 +862,7 @@ video {
     });
 
     $("textForm").addEventListener("submit", event => {
+
         event.preventDefault();
 
         checkPhrase($("spokenText").value);
@@ -767,9 +875,11 @@ video {
         if (stage !== "challenge") return;
 
         if (recognition) {
+
             try {
                 recognition.abort();
             } catch (e) {}
+
             recognition = null;
         }
 
@@ -804,6 +914,7 @@ video {
                 currentSession === session &&
                 stage === "spy"
             ) {
+
                 showSpyFallback(
                     "Could not play spyalert.mp4."
                 );
@@ -811,24 +922,32 @@ video {
         });
 
         // Safety fallback if video never starts or ends
+
         schedule(() => {
+
             if (stage === "spy") {
+
                 showSpyFallback(
                     "Video is taking too long. You can continue."
                 );
             }
+
         }, 20000);
     }
 
     function showSpyFallback(message) {
+
         $("spyMessage").textContent = message;
+
         $("spyFallback").classList.remove("hidden");
     }
 
     spyVideo.addEventListener("ended", finishSpy);
 
     spyVideo.addEventListener("error", () => {
+
         if (stage === "spy") {
+
             showSpyFallback(
                 "spyalert.mp4 was not found or could not be played."
             );
@@ -851,6 +970,8 @@ video {
 
         if (stage !== "spy") return;
 
+        clearTimeout(timer);
+
         spyVideo.pause();
 
         alarm.pause();
@@ -866,20 +987,103 @@ video {
 
         show("boot");
 
-        // Reload GIF to restart the animation
+        $("completeFallback").classList.add("hidden");
+
+        // Reset completion audio
+
+        completeAudio.pause();
+        completeAudio.currentTime = 0;
+
+        // Reload GIF to restart animation
+
         const image = $("bootImage");
 
         image.src = "booting.gif?t=" + Date.now();
 
-        // GIF images do not have an ended event.
-        // Continue after 5 seconds.
+        // GIF has no native ended event.
+        // Set BOOT_DURATION above to match its duration.
 
-        schedule(showLogin, 5000);
+        schedule(startCompleteAudio, BOOT_DURATION);
     }
+
+    // COMPLETION AUDIO
+
+    function startCompleteAudio() {
+
+        if (stage !== "boot") return;
+
+        $("completeFallback").classList.add("hidden");
+
+        completeAudio.currentTime = 0;
+
+        completeAudio.play().then(() => {
+
+            // Audio started successfully
+
+        }).catch(() => {
+
+            if (stage === "boot") {
+
+                $("completeMessage").textContent =
+                    "Could not play complete.mp4. Press Play audio or Continue.";
+
+                $("completeFallback").classList.remove("hidden");
+            }
+        });
+    }
+
+    // When complete.mp4 finishes, show Login
+
+    completeAudio.addEventListener("ended", () => {
+
+        if (stage === "boot") {
+
+            showLogin();
+        }
+    });
+
+    // Audio file error
+
+    completeAudio.addEventListener("error", () => {
+
+        if (stage === "boot") {
+
+            $("completeMessage").textContent =
+                "complete.mp4 could not be loaded. Check that the file exists.";
+
+            $("completeFallback").classList.remove("hidden");
+        }
+    });
+
+    // Manual audio playback
+
+    $("playComplete").addEventListener("click", () => {
+
+        if (stage !== "boot") return;
+
+        $("completeFallback").classList.add("hidden");
+
+        startCompleteAudio();
+    });
+
+    // Skip audio and continue to Login
+
+    $("skipComplete").addEventListener("click", () => {
+
+        if (stage !== "boot") return;
+
+        completeAudio.pause();
+
+        showLogin();
+    });
 
     // LOGIN
 
     function showLogin() {
+
+        clearTimeout(timer);
+
+        completeAudio.pause();
 
         show("login");
 
@@ -891,6 +1095,7 @@ video {
         event.preventDefault();
 
         const username = $("username").value.trim();
+
         const password = $("password").value;
 
         if (
@@ -906,6 +1111,7 @@ video {
                 "ACCESS DENIED! Incorrect credentials.";
 
             $("password").value = "";
+
             $("password").focus();
         }
     });
