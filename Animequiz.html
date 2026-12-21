@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Master Quiz</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 20% 20%, #321047 0%, transparent 35%),
+        radial-gradient(circle at 80% 80%, #092e52 0%, transparent 40%),
+        #080812;
+    color: white;
+    font-family: 'Rajdhani', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    background: rgba(15, 15, 30, 0.96);
+    border: 1px solid #7139b5;
+    border-radius: 22px;
+    padding: 35px;
+    box-shadow: 0 0 35px #7925a844;
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(25px, 5vw, 40px);
+    text-align: center;
+    color: #d7a4ff;
+    text-shadow: 0 0 18px #a02bff;
+    margin: 0 0 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa4c0;
+    font-size: 19px;
+}
+
+.anime-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    margin: 25px 0;
+}
+
+.tag {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.naruto { background: #d76b20; }
+.tokyo { background: #92253d; }
+.bleach { background: #245caa; }
+.dbz { background: #a76a13; }
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    color: #c5b5e0;
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.progress {
+    height: 8px;
+    background: #29213a;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #7925ff, #ed65e9);
+    transition: width 0.4s;
+}
+
+.category {
+    color: #d7a4ff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.question {
+    font-size: 25px;
+    font-weight: bold;
+    line-height: 1.4;
+    margin-bottom: 25px;
+}
+
+.answers {
+    display: grid;
+    gap: 13px;
+}
+
+.answer {
+    background: #19172a;
+    color: white;
+    border: 1px solid #403455;
+    border-radius: 12px;
+    padding: 16px;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.answer:hover:not(:disabled) {
+    background: #38234e;
+    border-color: #bd73ff;
+    transform: translateX(5px);
+}
+
+.answer:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.correct {
+    background: #125b3a !important;
+    border-color: #42f5a1 !important;
+}
+
+.wrong {
+    background: #701e36 !important;
+    border-color: #ff5477 !important;
+}
+
+.feedback {
+    min-height: 28px;
+    margin-top: 20px;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.next, .start, .restart {
+    width: 100%;
+    margin-top: 25px;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #7925ff, #c44bdb);
+    color: white;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.next:hover, .start:hover, .restart:hover {
+    box-shadow: 0 0 22px #a64aff;
+    transform: scale(1.02);
+}
+
+.hidden {
+    display: none;
+}
+
+.result-score {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 65px;
+    text-align: center;
+    color: #d7a4ff;
+    margin: 25px 0;
+    text-shadow: 0 0 25px #a02bff;
+}
+
+.result-message {
+    text-align: center;
+    font-size: 23px;
+}
+
+.footer {
+    text-align: center;
+    color: #77718d;
+    margin-top: 30px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>⚡ ANIME MASTER QUIZ ⚡</h1>
+
+    <p class="subtitle">
+        Only true anime legends can achieve the ultimate score.
+    </p>
+
+    <div class="anime-tags">
+        <span class="tag naruto">🍥 NARUTO</span>
+        <span class="tag tokyo">🩸 TOKYO GHOUL</span>
+        <span class="tag bleach">⚔️ BLEACH</span>
+        <span class="tag dbz">🐉 DRAGON BALL Z</span>
+    </div>
+
+    <div id="intro">
+        <p class="question" style="text-align:center">
+            Think you know your anime?
+        </p>
+
+        <p class="subtitle">
+            12 questions. Four legendary anime.
+            One ultimate anime champion.
+        </p>
+
+        <button class="start" onclick="startQuiz()">
+            START THE CHALLENGE
+        </button>
+    </div>
+
+    <div id="quiz" class="hidden">
+
+        <div class="stats">
+            <span id="questionNumber">Question 1 / 12</span>
+            <span id="score">Score: 0</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="category" id="category"></div>
+
+        <div class="question" id="question"></div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button class="next hidden" id="nextButton"
+                onclick="nextQuestion()">
+            NEXT QUESTION →
+        </button>
+
+    </div>
+
+    <div id="result" class="hidden">
+
+        <h1>QUIZ COMPLETED!</h1>
+
+        <div class="result-score" id="finalScore"></div>
+
+        <p class="result-message" id="resultMessage"></p>
+
+        <p class="subtitle" id="rank"></p>
+
+        <button class="restart" onclick="restartQuiz()">
+            PLAY AGAIN ↻
+        </button>
+
+    </div>
+
+    <div class="footer">
+        ANIME MASTER CHALLENGE • TEST YOUR KNOWLEDGE
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+    // NARUTO
+
+    {
+        category: "🍥 NARUTO",
+        question: "Who was Naruto's first major rival at the Ninja Academy?",
+        answers: [
+            "Sasuke Uchiha",
+            "Shikamaru Nara",
+            "Neji Hyuga",
+            "Gaara"
+        ],
+        correct: 0,
+        explanation: "Sasuke was Naruto's rival and teammate throughout much of the series."
+    },
+
+    {
+        category: "🍥 NARUTO",
+        question: "What is the name of Naruto's signature technique?",
+        answers: [
+            "Chidori",
+            "Rasengan",
+            "Amaterasu",
+            "Shadow Possession"
+        ],
+        correct: 1,
+        explanation: "Naruto is famous for mastering the Rasengan."
+    },
+
+    {
+        category: "🍥 NARUTO",
+        question: "Who was the leader of Team 7?",
+        answers: [
+            "Jiraiya",
+            "Might Guy",
+            "Kakashi Hatake",
+            "Iruka Umino"
+        ],
+        correct: 2,
+        explanation: "Kakashi Hatake was the original leader of Team 7."
+    },
+
+    // TOKYO GHOUL
+
+    {
+        category: "🩸 TOKYO GHOUL",
+        question: "What happens to Ken Kaneki after his accident?",
+        answers: [
+            "He becomes a full ghoul",
+            "He becomes a half-ghoul",
+            "He loses his memory immediately",
+            "He becomes a CCG investigator"
+        ],
+        correct: 1,
+        explanation: "Kaneki becomes a half-ghoul after receiving ghoul organs."
+    },
+
+    {
+        category: "🩸 TOKYO GHOUL",
+        question: "What is the name of the coffee shop where Kaneki meets other ghouls?",
+        answers: [
+            "Anteiku",
+            "Re:",
+            "Black Rabbit",
+            "Helter Skelter"
+        ],
+        correct: 0,
+        explanation: "Anteiku is the coffee shop that becomes central to Kaneki's story."
+    },
+
+    {
+        category: "🩸 TOKYO GHOUL",
+        question: "What is the name of the organization that investigates ghouls?",
+        answers: [
+            "Akatsuki",
+            "Survey Corps",
+            "CCG",
+            "Soul Society"
+        ],
+        correct: 2,
+        explanation: "The Commission of Counter Ghoul, known as the CCG, investigates ghouls."
+    },
+
+    // BLEACH
+
+    {
+        category: "⚔️ BLEACH",
+        question: "What is Ichigo Kurosaki's main role?",
+        answers: [
+            "Hollow King",
+            "Soul Reaper",
+            "Quincy Captain",
+            "Bount Hunter"
+        ],
+        correct: 1,
+        explanation: "Ichigo becomes a Substitute Soul Reaper."
+    },
+
+    {
+        category: "⚔️ BLEACH",
+        question: "What is the name of Ichigo's Zanpakuto?",
+        answers: [
+            "Senbonzakura",
+            "Zangetsu",
+            "Hyorinmaru",
+            "Kyoka Suigetsu"
+        ],
+        correct: 1,
+        explanation: "Ichigo's Zanpakuto is called Zangetsu."
+    },
+
+    {
+        category: "⚔️ BLEACH",
+        question: "Who is the captain of Squad 10 for much of the series?",
+        answers: [
+            "Byakuya Kuchiki",
+            "Kenpachi Zaraki",
+            "Toshiro Hitsugaya",
+            "Shunsui Kyoraku"
+        ],
+        correct: 2,
+        explanation: "Toshiro Hitsugaya is the captain of Squad 10."
+    },
+
+    // DRAGON BALL Z
+
+    {
+        category: "🐉 DRAGON BALL Z",
+        question: "What is Goku's Saiyan birth name?",
+        answers: [
+            "Vegeta",
+            "Kakarot",
+            "Bardock",
+            "Raditz"
+        ],
+        correct: 1,
+        explanation: "Goku was born with the Saiyan name Kakarot."
+    },
+
+    {
+        category: "🐉 DRAGON BALL Z",
+        question: "Who was the first character to achieve Super Saiyan in the main Dragon Ball Z story?",
+        answers: [
+            "Vegeta",
+            "Gohan",
+            "Goku",
+            "Trunks"
+        ],
+        correct: 2,
+        explanation: "Goku first transforms into a Super Saiyan during his battle with Frieza."
+    },
+
+    {
+        category: "🐉 DRAGON BALL Z",
+        question: "What is the name of Vegeta's son?",
+        answers: [
+            "Goten",
+            "Gohan",
+            "Trunks",
+            "Broly"
+        ],
+        correct: 2,
+        explanation: "Vegeta and Bulma's son is named Trunks."
+    }
+
+];
+
+let currentQuestion = 0;
+let totalScore = 0;
+let answered = false;
+
+function startQuiz() {
+
+    currentQuestion = 0;
+    totalScore = 0;
+
+    document.getElementById("intro").classList.add("hidden");
+    document.getElementById("result").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+
+    showQuestion();
+}
+
+function showQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").textContent =
+        `Question ${currentQuestion + 1} / ${questions.length}`;
+
+    document.getElementById("score").textContent =
+        `Score: ${totalScore}`;
+
+    document.getElementById("progressBar").style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    document.getElementById("category").textContent = q.category;
+
+    document.getElementById("question").textContent = q.question;
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("nextButton").classList.add("hidden");
+
+    const answerContainer = document.getElementById("answers");
+
+    answerContainer.innerHTML = "";
+
+    q.answers.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "answer";
+
+        button.textContent =
+            `${String.fromCharCode(65 + index)}. ${answer}`;
+
+        button.onclick = () => selectAnswer(index, button);
+
+        answerContainer.appendChild(button);
+
+    });
+
+}
+
+function selectAnswer(index, button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach(b => b.disabled = true);
+
+    if (index === q.correct) {
+
+        totalScore++;
+
+        button.classList.add("correct");
+
+        document.getElementById("feedback").style.color =
+            "#42f5a1";
+
+        document.getElementById("feedback").textContent =
+            "✓ CORRECT! " + q.explanation;
+
+    } else {
+
+        button.classList.add("wrong");
+
+        buttons[q.correct].classList.add("correct");
+
+        document.getElementById("feedback").style.color =
+            "#ff718b";
+
+        document.getElementById("feedback").textContent =
+            "✗ INCORRECT! " + q.explanation;
+
+    }
+
+    document.getElementById("score").textContent =
+        `Score: ${totalScore}`;
+
+    document.getElementById("nextButton").classList.remove("hidden");
+
+    document.getElementById("nextButton").textContent =
+        currentQuestion === questions.length - 1
+        ? "SEE YOUR FINAL RESULT →"
+        : "NEXT QUESTION →";
+
+}
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+
+}
+
+function showResult() {
+
+    document.getElementById("quiz").classList.add("hidden");
+
+    document.getElementById("result").classList.remove("hidden");
+
+    document.getElementById("progressBar").style.width = "100%";
+
+    document.getElementById("finalScore").textContent =
+        `${totalScore} / ${questions.length}`;
+
+    let message = "";
+    let rank = "";
+
+    if (totalScore === 12) {
+
+        message = "UNBELIEVABLE! You are an absolute anime legend! 🔥";
+        rank = "TITLE: ANIME GOD";
+
+    } else if (totalScore >= 10) {
+
+        message = "INCREDIBLE! Your anime knowledge is elite!";
+        rank = "TITLE: LEGENDARY OTAKU";
+
+    } else if (totalScore >= 7) {
+
+        message = "Great job! You know your anime pretty well!";
+        rank = "TITLE: ANIME MASTER";
+
+    } else if (totalScore >= 4) {
+
+        message = "Not bad! But there is still much to learn!";
+        rank = "TITLE: RISING SHINOBI";
+
+    } else {
+
+        message = "Time to start your anime training!";
+        rank = "TITLE: BEGINNER";
+
+    }
+
+    document.getElementById("resultMessage").textContent = message;
+
+    document.getElementById("rank").textContent = rank;
+
+}
+
+function restartQuiz() {
+
+    document.getElementById("result").classList.add("hidden");
+
+    startQuiz();
+
+}
+
+</script>
+
+</body>
+</html>
