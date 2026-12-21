@@ -1,37 +1,613 @@
+
 <!DOCTYPE html>
 <html lang="en">
-<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b38">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132b38">
 <title>Swedish Meatball Clicker 🇸🇪</title>
+
 <style>
-:root{color-scheme:dark;--bg:#102734;--card:#193746;--card2:#214555;--gold:#f8cd67;--text:#f6f3e8;--muted:#afc3c9;--red:#da4f4c;--green:#83dbad}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -20%,#315b67,var(--bg) 65%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}.wrap{max-width:1160px;margin:auto;padding:22px 17px 45px}header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid #42606a;padding:0 0 16px;margin-bottom:23px}h1{margin:0;font-size:clamp(27px,5vw,42px)}.subtitle{color:var(--muted);font-size:.93rem;margin-top:3px}.pill{border:1px solid #5b7d86;background:#234554;border-radius:24px;padding:9px 15px;color:var(--text)}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:20px}.panel{background:linear-gradient(150deg,#224553ad,#173541ed);border:1px solid #41606b;border-radius:22px;padding:22px;box-shadow:0 14px 34px #07141b60}.game{text-align:center;position:relative;overflow:hidden}.count{font-size:clamp(39px,7vw,67px);font-weight:850;letter-spacing:-2px;color:var(--gold);line-height:1.1;margin:18px 0 5px;overflow-wrap:anywhere}.label{color:var(--muted)}.rates{display:flex;justify-content:center;gap:17px;flex-wrap:wrap;margin:14px auto 20px;font-size:.93rem}.rates b{color:#fff}.meatball-zone{position:relative;min-height:320px;display:grid;place-items:center;isolation:isolate}.plate{position:absolute;width:min(290px,80%);aspect-ratio:1;background:radial-gradient(circle,#eae5d8 0 48%,#bcd1d4 49% 53%,#edf1e8 54% 64%,#aac1cd 65%,transparent 67%);border-radius:50%;filter:drop-shadow(0 18px 11px #06192380);z-index:-1}.meatball{position:relative;width:216px;height:216px;max-width:70vw;max-height:70vw;border:0;border-radius:50%;background:radial-gradient(circle at 31% 26%,#bc8254 0 5%,#a96b40 22%,#8e4c2d 52%,#5c311d 80%,#412717 100%);box-shadow:inset -15px -19px 20px #33200d80,inset 8px 10px 15px #e1a87d70,0 16px 16px #172b3280;transition:transform .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.meatball:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 24% 35%,#e5b18b 0 1.7%,transparent 2.5%),radial-gradient(circle at 56% 18%,#e4ae73 0 2%,transparent 2.8%),radial-gradient(circle at 74% 43%,#5b2c17 0 3%,transparent 3.5%),radial-gradient(circle at 34% 75%,#492a19 0 3.5%,transparent 4.5%),radial-gradient(circle at 60% 69%,#cc8555 0 3%,transparent 4%);opacity:.8}.meatball:active,.meatball.pressed{transform:scale(.92)}.clickhint{color:var(--muted);font-size:.93rem}.float{position:absolute;color:var(--gold);font-size:1.45rem;font-weight:850;pointer-events:none;animation:rise .85s ease-out forwards;z-index:5;text-shadow:0 2px 6px #000}@keyframes rise{to{transform:translateY(-85px);opacity:0}}.progress{height:10px;border-radius:8px;background:#0a202c;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#f1b84f,#ffe49a);transition:width .25s}h2{margin:0 0 14px;font-size:1.36rem}.shophead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.shop{display:grid;gap:11px}.item{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #536c77;background:#284d5c;color:var(--text);padding:12px;border-radius:14px;transition:background .1s}.item:not(:disabled):hover{background:#356278}.item:disabled{opacity:.52;cursor:not-allowed}.ico{width:51px;font-size:31px;text-align:center;flex-shrink:0}.detail{flex:1;min-width:0}.itemname{font-weight:750;display:flex;justify-content:space-between;gap:6px}.level{border-radius:10px;background:#163443;padding:1px 8px;color:var(--muted);font-size:.8rem}.desc{color:#c7d9df;font-size:.8rem;margin-top:3px}.price{color:var(--gold);font-weight:700;font-size:.86rem;margin-top:4px}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}.stats{margin:0;display:grid;gap:11px}.stats div{display:flex;justify-content:space-between;border-bottom:1px solid #45616b;padding-bottom:8px;gap:10px}.stats dd{margin:0;font-weight:700}.stats dt{color:var(--muted)}.achievements{display:flex;flex-wrap:wrap;gap:8px}.badge{background:#294e58;border:1px solid #617b80;border-radius:13px;padding:9px;font-size:.85rem}.badge.locked{filter:grayscale(1);opacity:.5}.foot{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--muted);font-size:.82rem}.reset{background:transparent;border:1px solid #b57574;color:#ffc5c5;border-radius:9px;padding:9px 13px}.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,100px);opacity:0;transition:.25s;background:#f5d785;color:#16232a;border-radius:14px;padding:13px 20px;z-index:8;text-align:center;max-width:90vw;font-weight:700;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:760px){.layout,.bottom{grid-template-columns:1fr}.wrap{padding:14px 12px 35px}.panel{padding:17px}.meatball-zone{min-height:277px}.meatball{width:190px;height:190px}header{margin-bottom:15px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+:root {
+    color-scheme: dark;
+    --bg: #102734;
+    --gold: #f8cd67;
+    --text: #f6f3e8;
+    --muted: #afc3c9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% -20%,#315b67,var(--bg) 65%);
+    color: var(--text);
+    font-family: system-ui,sans-serif;
+}
+
+button { font: inherit; cursor: pointer; }
+
+.wrap {
+    max-width: 1160px;
+    margin: auto;
+    padding: 22px 17px 45px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #42606a;
+    padding-bottom: 16px;
+    margin-bottom: 23px;
+}
+
+h1 { margin: 0; font-size: clamp(27px,5vw,42px); }
+
+.subtitle { color: var(--muted); font-size: .93rem; }
+
+.pill {
+    border: 1px solid #5b7d86;
+    background: #234554;
+    border-radius: 24px;
+    padding: 9px 15px;
+    color: white;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0,1.1fr) minmax(300px,.9fr);
+    gap: 20px;
+}
+
+.panel {
+    background: linear-gradient(150deg,#224553ad,#173541ed);
+    border: 1px solid #41606b;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 14px 34px #07141b60;
+}
+
+.game { text-align: center; position: relative; overflow: hidden; }
+
+.count {
+    font-size: clamp(39px,7vw,67px);
+    font-weight: 850;
+    color: var(--gold);
+    margin: 18px 0 5px;
+}
+
+.label { color: var(--muted); }
+
+.rates {
+    display: flex;
+    justify-content: center;
+    gap: 17px;
+    flex-wrap: wrap;
+    margin: 14px auto 20px;
+}
+
+.meatball-zone {
+    position: relative;
+    min-height: 320px;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+}
+
+.plate {
+    position: absolute;
+    width: min(290px,80%);
+    aspect-ratio: 1;
+    background: radial-gradient(circle,#eae5d8 0 48%,#bcd1d4 49% 53%,#edf1e8 54% 64%,#aac1cd 65%,transparent 67%);
+    border-radius: 50%;
+    z-index: -1;
+}
+
+.meatball {
+    width: 216px;
+    height: 216px;
+    max-width: 70vw;
+    max-height: 70vw;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 31% 26%,#bc8254 0 5%,#a96b40 22%,#8e4c2d 52%,#5c311d 80%,#412717 100%);
+    box-shadow: inset -15px -19px 20px #33200d80,inset 8px 10px 15px #e1a87d70,0 16px 16px #172b3280;
+    transition: transform .08s;
+}
+
+.meatball:active { transform: scale(.92); }
+
+.clickhint { color: var(--muted); font-size: .93rem; }
+
+.float {
+    position: absolute;
+    color: var(--gold);
+    font-size: 1.45rem;
+    font-weight: 850;
+    pointer-events: none;
+    animation: rise .85s ease-out forwards;
+}
+
+@keyframes rise {
+    to { transform: translateY(-85px); opacity: 0; }
+}
+
+.progress {
+    height: 10px;
+    border-radius: 8px;
+    background: #0a202c;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg,#f1b84f,#ffe49a);
+    transition: width .25s;
+}
+
+h2 { margin: 0 0 14px; font-size: 1.36rem; }
+
+.shop { display: grid; gap: 11px; }
+
+.item {
+    width: 100%;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    text-align: left;
+    border: 1px solid #536c77;
+    background: #284d5c;
+    color: white;
+    padding: 12px;
+    border-radius: 14px;
+}
+
+.item:disabled { opacity: .52; cursor: not-allowed; }
+
+.ico { width: 51px; font-size: 31px; text-align: center; }
+
+.detail { flex: 1; min-width: 0; }
+
+.itemname {
+    font-weight: 750;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.level {
+    border-radius: 10px;
+    background: #163443;
+    padding: 1px 8px;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.desc { color: #c7d9df; font-size: .8rem; margin-top: 3px; }
+
+.price { color: var(--gold); font-weight: 700; font-size: .86rem; margin-top: 4px; }
+
+.bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.stats { margin: 0; display: grid; gap: 11px; }
+
+.stats div {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #45616b;
+    padding-bottom: 8px;
+    gap: 10px;
+}
+
+.stats dd { margin: 0; font-weight: 700; }
+.stats dt { color: var(--muted); }
+
+.achievements { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.badge {
+    background: #294e58;
+    border: 1px solid #617b80;
+    border-radius: 13px;
+    padding: 9px;
+    font-size: .85rem;
+}
+
+.badge.locked { filter: grayscale(1); opacity: .5; }
+
+.foot {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+.reset {
+    background: transparent;
+    border: 1px solid #b57574;
+    color: #ffc5c5;
+    border-radius: 9px;
+    padding: 9px 13px;
+}
+
+/* ANIME QUIZ BUTTON */
+
+.anime-exit {
+    display: block;
+    width: 100%;
+    margin-top: 35px;
+    padding: 20px 24px;
+    border: 2px solid #d7a4ff;
+    border-radius: 14px;
+    background: linear-gradient(135deg,#7925ff,#d12c91);
+    color: white;
+    font-size: clamp(14px,3vw,19px);
+    font-weight: 850;
+    box-shadow: 0 0 20px #7925ff88;
+    transition: .3s;
+}
+
+.anime-exit:hover {
+    transform: scale(1.025);
+    box-shadow: 0 0 30px #bd54ff;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translate(-50%,100px);
+    opacity: 0;
+    transition: .25s;
+    background: #f5d785;
+    color: #16232a;
+    border-radius: 14px;
+    padding: 13px 20px;
+    z-index: 8;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%,0);
+}
+
+@media(max-width:760px) {
+    .layout,.bottom { grid-template-columns: 1fr; }
+    .wrap { padding: 14px 12px 35px; }
+    .panel { padding: 17px; }
+    .meatball-zone { min-height: 277px; }
+    .meatball { width: 190px; height: 190px; }
+}
+
 </style>
 </head>
-<body><main class="wrap"><header><div><h1>🇸🇪 Swedish Meatball Clicker</h1><div class="subtitle">The most deliciously unnecessary mission in Sweden.</div></div><button id="sound" class="pill" type="button" aria-pressed="false">🔇 Sound off</button></header>
-<div class="layout"><section class="panel game" aria-label="Meatball clicking game"><div class="label">YOUR MEATBALL EMPIRE</div><div class="count" id="count">0</div><div class="label">meatballs</div><div class="rates"><span>👆 <b id="perclick">1</b> per click</span><span>⏱️ <b id="persecond">0</b> per second</span></div><div class="meatball-zone" id="zone"><div class="plate"></div><button type="button" class="meatball" id="ball" aria-label="Click to make meatballs"></button></div><div class="clickhint">👆 Tap the meatball. Build your Swedish empire.</div><div style="margin-top:23px;text-align:left"><div style="display:flex;justify-content:space-between;font-size:.86rem"><span id="rank">🥄 Kitchen Rookie</span><span id="next">Next level: 100 total</span></div><div class="progress"><div class="bar" id="rankbar"></div></div></div></section>
-<section class="panel"><div class="shophead"><h2>🛒 Upgrade shop</h2><span class="label" style="font-size:.82rem">Buy to cook faster</span></div><div class="shop" id="shop"></div></section></div>
-<div class="bottom"><section class="panel"><h2>📊 Your kitchen</h2><dl class="stats"><div><dt>Total meatballs made</dt><dd id="total">0</dd></div><div><dt>Handmade clicks</dt><dd id="clicks">0</dd></div><div><dt>Upgrades purchased</dt><dd id="bought">0</dd></div></dl></section><section class="panel"><h2>🏆 Achievements</h2><div class="achievements" id="achievements"></div></section></div>
-<div class="foot"><span>💾 Automatically saved on this device • Made with Swedish love and gravy</span><button id="reset" type="button" class="reset">Reset game</button></div></main><div id="toast" role="status" aria-live="polite" class="toast"></div>
+
+<body>
+
+<main class="wrap">
+
+<header>
+    <div>
+        <h1>🇸🇪 Swedish Meatball Clicker</h1>
+        <div class="subtitle">The most deliciously unnecessary mission in Sweden.</div>
+    </div>
+
+    <button id="sound" class="pill" type="button">🔇 Sound off</button>
+</header>
+
+<div class="layout">
+
+<section class="panel game">
+
+    <div class="label">YOUR MEATBALL EMPIRE</div>
+    <div class="count" id="count">0</div>
+    <div class="label">meatballs</div>
+
+    <div class="rates">
+        <span>👆 <b id="perclick">1</b> per click</span>
+        <span>⏱️ <b id="persecond">0</b> per second</span>
+    </div>
+
+    <div class="meatball-zone" id="zone">
+        <div class="plate"></div>
+        <button type="button" class="meatball" id="ball" aria-label="Click to make meatballs"></button>
+    </div>
+
+    <div class="clickhint">👆 Tap the meatball. Build your Swedish empire.</div>
+
+    <div style="margin-top:23px;text-align:left">
+        <div style="display:flex;justify-content:space-between;font-size:.86rem">
+            <span id="rank">🥄 Kitchen Rookie</span>
+            <span id="next">Next level: 100 total</span>
+        </div>
+        <div class="progress">
+            <div class="bar" id="rankbar"></div>
+        </div>
+    </div>
+
+</section>
+
+<section class="panel">
+    <h2>🛒 Upgrade shop</h2>
+    <div class="shop" id="shop"></div>
+</section>
+
+</div>
+
+<div class="bottom">
+
+<section class="panel">
+    <h2>📊 Your kitchen</h2>
+    <dl class="stats">
+        <div><dt>Total meatballs made</dt><dd id="total">0</dd></div>
+        <div><dt>Handmade clicks</dt><dd id="clicks">0</dd></div>
+        <div><dt>Upgrades purchased</dt><dd id="bought">0</dd></div>
+    </dl>
+</section>
+
+<section class="panel">
+    <h2>🏆 Achievements</h2>
+    <div class="achievements" id="achievements"></div>
+</section>
+
+</div>
+
+<div class="foot">
+    <span>💾 Automatically saved on this device • Made with Swedish love and gravy</span>
+    <button id="reset" type="button" class="reset">Reset game</button>
+</div>
+
+<!-- THE NEW BUTTON -->
+
+<button id="animeButton" class="anime-exit" type="button">
+    Okay, I'm done playing this frickin' meatball-game...
+    Take me to something else!
+</button>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
 <script>
-(()=>{'use strict';
-const upgrades=[{name:'Extra Fork',icon:'🍴',desc:'+1 meatball per click',base:15,mult:1.18,click:1,pps:0},{name:'Lingonberry Power',icon:'🍓',desc:'+5 meatballs per click',base:130,mult:1.25,click:5,pps:0},{name:'Grandma’s Kitchen',icon:'👵',desc:'+1 meatball per second',base:55,mult:1.18,click:0,pps:1},{name:'IKEA Kitchen',icon:'🏪',desc:'+8 meatballs per second',base:600,mult:1.21,click:0,pps:8},{name:'Meatball Factory',icon:'🏭',desc:'+50 meatballs per second',base:3900,mult:1.24,click:0,pps:50},{name:'Royal Meatball Chef',icon:'👑',desc:'+250 meatballs per second',base:23000,mult:1.26,click:0,pps:250},{name:'Galactic Meatballs',icon:'🚀',desc:'+1,500 meatballs per second',base:130000,mult:1.28,click:0,pps:1500}];
-const achievements=[['First bite',1,'🧆'],['Dinner for two',100,'🍽️'],['Meatball Master',1000,'👨‍🍳'],['Swedish Legend',10000,'🇸🇪'],['Meatball Millionaire',1000000,'🏆']];
-const ranks=[['🥄 Kitchen Rookie',0],['🍳 Home Cook',100],['👨‍🍳 Swedish Chef',1000],['🇸🇪 Meatball Hero',10000],['👑 King of Köttbullar',100000],['🌌 Galactic Chef',1000000]];
-const $=id=>document.getElementById(id), format=n=>{if(!Number.isFinite(n))return '0';if(n<1000000)return Math.floor(n).toLocaleString('en-US');let units=['M','B','T','Qa','Qi'];let i=Math.min(Math.floor(Math.log10(n)/3)-2,units.length-1);return (n/Math.pow(1000,i+2)).toFixed(2).replace(/\.00$/,'')+units[i]};
-let state={balls:0,total:0,clicks:0,levels:Array(upgrades.length).fill(0),last:Date.now()},sound=false,ctx=null,toastTimer=null;
-try{let v=JSON.parse(localStorage.getItem('swedishMeatballSaveV1'));if(v&&typeof v==='object'&&Array.isArray(v.levels)&&v.levels.length===upgrades.length){state={balls:Number.isFinite(v.balls)?Math.max(0,v.balls):0,total:Number.isFinite(v.total)?Math.max(0,v.total):0,clicks:Number.isFinite(v.clicks)?Math.max(0,v.clicks):0,levels:v.levels.map(x=>Number.isSafeInteger(x)?Math.max(0,Math.min(1000,x)):0),last:Date.now()}}}catch(e){}
-function save(){try{localStorage.setItem('swedishMeatballSaveV1',JSON.stringify(state))}catch(e){}}
-function values(){let click=1,pps=0;upgrades.forEach((u,i)=>{click+=u.click*state.levels[i];pps+=u.pps*state.levels[i]});return{click,pps}};
-function cost(i){let u=upgrades[i];return Math.ceil(u.base*Math.pow(u.mult,state.levels[i]))}
-function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500)}
-function beep(){if(!sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();let osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;osc.type='sine';osc.frequency.setValueAtTime(330,t);osc.frequency.exponentialRampToValueAtTime(520,t+.08);gain.gain.setValueAtTime(.045,t);gain.gain.exponentialRampToValueAtTime(.001,t+.11);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.12)}catch(e){}}
-const shopBtns=[];upgrades.forEach((u,i)=>{let button=document.createElement('button');button.type='button';button.className='item';button.innerHTML='<span class="ico">'+u.icon+'</span><span class="detail"><span class="itemname"><span>'+u.name+'</span><span class="level" id="lvl'+i+'">0</span></span><span class="desc">'+u.desc+'</span><span class="price" id="price'+i+'"></span></span>';button.addEventListener('click',()=>{let price=cost(i);if(state.balls<price)return;state.balls-=price;state.levels[i]++;beep();paint();save()});$('shop').append(button);shopBtns.push(button)});
-function paint(){let v=values();$('count').textContent=format(state.balls);$('perclick').textContent=format(v.click);$('persecond').textContent=format(v.pps);$('total').textContent=format(state.total);$('clicks').textContent=format(state.clicks);$('bought').textContent=format(state.levels.reduce((a,b)=>a+b,0));upgrades.forEach((u,i)=>{let price=cost(i);$('lvl'+i).textContent='Lv '+state.levels[i];$('price'+i).textContent='🧆 '+format(price);shopBtns[i].disabled=state.balls<price});let r=0;for(let i=0;i<ranks.length;i++)if(state.total>=ranks[i][1])r=i;$('rank').textContent=ranks[r][0];let next=ranks[r+1];$('next').textContent=next?'Next: '+format(next[1])+' total':'MAX LEVEL';$('rankbar').style.width=next?Math.min(100,100*(state.total-ranks[r][1])/(next[1]-ranks[r][1]))+'%':'100%';$('achievements').replaceChildren(...achievements.map(([name,goal,icon])=>{let b=document.createElement('span');b.className='badge'+(state.total<goal?' locked':'');b.textContent=icon+' '+name+(state.total<goal?' 🔒':' ✅');b.title='Make '+format(goal)+' meatballs total';return b}))}
-$('ball').addEventListener('click',()=>{let earned=values().click;state.balls+=earned;state.total+=earned;state.clicks++;beep();let p=document.createElement('span');p.className='float';p.textContent='+'+format(earned);p.style.left=(40+Math.random()*20)+'%';p.style.top=(32+Math.random()*24)+'%';$('zone').append(p);setTimeout(()=>p.remove(),850);$('ball').classList.add('pressed');setTimeout(()=>$('ball').classList.remove('pressed'),90);paint();save()});
-$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'🔊 Sound on':'🔇 Sound off';$('sound').setAttribute('aria-pressed',String(sound));if(sound)beep()});
-$('reset').addEventListener('click',()=>{if(!confirm('Reset your entire meatball empire? This cannot be undone.'))return;state={balls:0,total:0,clicks:0,levels:Array(upgrades.length).fill(0),last:Date.now()};save();paint();toast('New kitchen, new beginning! 🧆')});
-let last=performance.now();setInterval(()=>{let now=performance.now(),dt=Math.min((now-last)/1000,5);last=now;let earned=values().pps*dt;if(earned){state.balls+=earned;state.total+=earned}paint()},100);setInterval(save,3000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();last=performance.now()});window.addEventListener('pagehide',save);paint();
+(() => {
+'use strict';
+
+const upgrades = [
+{name:'Extra Fork',icon:'🍴',desc:'+1 meatball per click',base:15,mult:1.18,click:1,pps:0},
+{name:'Lingonberry Power',icon:'🍓',desc:'+5 meatballs per click',base:130,mult:1.25,click:5,pps:0},
+{name:'Grandma’s Kitchen',icon:'👵',desc:'+1 meatball per second',base:55,mult:1.18,click:0,pps:1},
+{name:'IKEA Kitchen',icon:'🏪',desc:'+8 meatballs per second',base:600,mult:1.21,click:0,pps:8},
+{name:'Meatball Factory',icon:'🏭',desc:'+50 meatballs per second',base:3900,mult:1.24,click:0,pps:50},
+{name:'Royal Meatball Chef',icon:'👑',desc:'+250 meatballs per second',base:23000,mult:1.26,click:0,pps:250},
+{name:'Galactic Meatballs',icon:'🚀',desc:'+1,500 meatballs per second',base:130000,mult:1.28,click:0,pps:1500}
+];
+
+const achievements = [
+['First bite',1,'🧆'],
+['Dinner for two',100,'🍽️'],
+['Meatball Master',1000,'👨‍🍳'],
+['Swedish Legend',10000,'🇸🇪'],
+['Meatball Millionaire',1000000,'🏆']
+];
+
+const ranks = [
+['🥄 Kitchen Rookie',0],
+['🍳 Home Cook',100],
+['👨‍🍳 Swedish Chef',1000],
+['🇸🇪 Meatball Hero',10000],
+['👑 King of Köttbullar',100000],
+['🌌 Galactic Chef',1000000]
+];
+
+const $ = id => document.getElementById(id);
+
+const format = n => {
+    if (!Number.isFinite(n)) return '0';
+    if (n < 1000000) return Math.floor(n).toLocaleString('en-US');
+
+    let units = ['M','B','T','Qa','Qi'];
+    let i = Math.min(Math.floor(Math.log10(n)/3)-2,units.length-1);
+
+    return (n/Math.pow(1000,i+2)).toFixed(2).replace(/\.00$/,'')+units[i];
+};
+
+let state = {
+    balls:0,
+    total:0,
+    clicks:0,
+    levels:Array(upgrades.length).fill(0)
+};
+
+try {
+    let v = JSON.parse(localStorage.getItem('swedishMeatballSaveV1'));
+
+    if (v && Array.isArray(v.levels) && v.levels.length === upgrades.length) {
+        state = {
+            balls:Number.isFinite(v.balls)?Math.max(0,v.balls):0,
+            total:Number.isFinite(v.total)?Math.max(0,v.total):0,
+            clicks:Number.isFinite(v.clicks)?Math.max(0,v.clicks):0,
+            levels:v.levels.map(x=>Number.isSafeInteger(x)?Math.max(0,Math.min(1000,x)):0)
+        };
+    }
+} catch(e) {}
+
+function save() {
+    try {
+        localStorage.setItem('swedishMeatballSaveV1',JSON.stringify(state));
+    } catch(e) {}
+}
+
+function values() {
+    let click=1,pps=0;
+
+    upgrades.forEach((u,i) => {
+        click+=u.click*state.levels[i];
+        pps+=u.pps*state.levels[i];
+    });
+
+    return {click,pps};
+}
+
+function cost(i) {
+    let u=upgrades[i];
+    return Math.ceil(u.base*Math.pow(u.mult,state.levels[i]));
+}
+
+const shopBtns=[];
+
+upgrades.forEach((u,i) => {
+    let button=document.createElement('button');
+    button.type='button';
+    button.className='item';
+
+    button.innerHTML=
+        '<span class="ico">'+u.icon+'</span>'+
+        '<span class="detail">'+
+        '<span class="itemname"><span>'+u.name+'</span>'+
+        '<span class="level" id="lvl'+i+'">0</span></span>'+
+        '<span class="desc">'+u.desc+'</span>'+
+        '<span class="price" id="price'+i+'"></span>'+
+        '</span>';
+
+    button.addEventListener('click',() => {
+        let price=cost(i);
+        if(state.balls<price)return;
+
+        state.balls-=price;
+        state.levels[i]++;
+        paint();
+        save();
+    });
+
+    $('shop').append(button);
+    shopBtns.push(button);
+});
+
+function paint() {
+    let v=values();
+
+    $('count').textContent=format(state.balls);
+    $('perclick').textContent=format(v.click);
+    $('persecond').textContent=format(v.pps);
+    $('total').textContent=format(state.total);
+    $('clicks').textContent=format(state.clicks);
+    $('bought').textContent=format(state.levels.reduce((a,b)=>a+b,0));
+
+    upgrades.forEach((u,i) => {
+        let price=cost(i);
+        $('lvl'+i).textContent='Lv '+state.levels[i];
+        $('price'+i).textContent='🧆 '+format(price);
+        shopBtns[i].disabled=state.balls<price;
+    });
+
+    let r=0;
+    for(let i=0;i<ranks.length;i++)
+        if(state.total>=ranks[i][1])r=i;
+
+    $('rank').textContent=ranks[r][0];
+
+    let next=ranks[r+1];
+
+    $('next').textContent=next?'Next: '+format(next[1])+' total':'MAX LEVEL';
+
+    $('rankbar').style.width=next
+        ?Math.min(100,100*(state.total-ranks[r][1])/(next[1]-ranks[r][1]))+'%'
+        :'100%';
+
+    $('achievements').replaceChildren(
+        ...achievements.map(([name,goal,icon]) => {
+            let b=document.createElement('span');
+            b.className='badge'+(state.total<goal?' locked':'');
+            b.textContent=icon+' '+name+(state.total<goal?' 🔒':' ✅');
+            return b;
+        })
+    );
+}
+
+$('ball').addEventListener('click',() => {
+    let earned=values().click;
+
+    state.balls+=earned;
+    state.total+=earned;
+    state.clicks++;
+
+    let p=document.createElement('span');
+    p.className='float';
+    p.textContent='+'+format(earned);
+    p.style.left=(40+Math.random()*20)+'%';
+    p.style.top=(32+Math.random()*24)+'%';
+
+    $('zone').append(p);
+    setTimeout(()=>p.remove(),850);
+
+    paint();
+    save();
+});
+
+$('reset').addEventListener('click',() => {
+    if(!confirm('Reset your entire meatball empire? This cannot be undone.'))return;
+
+    state={
+        balls:0,
+        total:0,
+        clicks:0,
+        levels:Array(upgrades.length).fill(0)
+    };
+
+    save();
+    paint();
+});
+
+$('sound').addEventListener('click',() => {
+    $('sound').textContent=
+        $('sound').textContent.includes('off')?'🔊 Sound on':'🔇 Sound off';
+});
+
+// NAVIGATION TO ANIME QUIZ
+
+$('animeButton').addEventListener('click',() => {
+    window.location.href='Animequiz.html';
+});
+
+let last=performance.now();
+
+setInterval(() => {
+    let now=performance.now();
+    let dt=Math.min((now-last)/1000,5);
+    last=now;
+
+    let earned=values().pps*dt;
+
+    if(earned) {
+        state.balls+=earned;
+        state.total+=earned;
+    }
+
+    paint();
+},100);
+
+setInterval(save,3000);
+
+window.addEventListener('pagehide',save);
+
+paint();
+
 })();
-</script></body></html>
+</script>
+
+</body>
+</html>
