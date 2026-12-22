@@ -425,7 +425,7 @@ video {
 
     <video
         id="spyVideo"
-        src="spyalert.mp4"
+        src="spyalert.m4a"
         playsinline
         preload="auto">
     </video>
@@ -562,7 +562,7 @@ video {
 
 <audio
     id="completeAudio"
-    src="complete.mp4"
+    src="Complete.m4a"
     preload="auto">
 </audio>
 
@@ -916,7 +916,7 @@ video {
             ) {
 
                 showSpyFallback(
-                    "Could not play spyalert.mp4."
+                    "Could not play spyalert.m4a."
                 );
             }
         });
@@ -949,7 +949,7 @@ video {
         if (stage === "spy") {
 
             showSpyFallback(
-                "spyalert.mp4 was not found or could not be played."
+                "spyalert.m4a was not found or could not be played."
             );
         }
     });
@@ -1025,14 +1025,14 @@ video {
             if (stage === "boot") {
 
                 $("completeMessage").textContent =
-                    "Could not play complete.mp4. Press Play audio or Continue.";
+                    "Could not play complete.m4a. Press Play audio or Continue.";
 
                 $("completeFallback").classList.remove("hidden");
             }
         });
     }
 
-    // When complete.mp4 finishes, show Login
+    // When Complete.m4a finishes, show Login
 
     completeAudio.addEventListener("ended", () => {
 
@@ -1049,7 +1049,7 @@ video {
         if (stage === "boot") {
 
             $("completeMessage").textContent =
-                "complete.mp4 could not be loaded. Check that the file exists.";
+                "complete.m4a could not be loaded. Check that the file exists.";
 
             $("completeFallback").classList.remove("hidden");
         }
