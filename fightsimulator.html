@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIGHT SIMULATOR — Character Select</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+:root{--cyan:#00f5ff;--pink:#ff2bd6;--yellow:#fff600;--green:#39ff14}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#32105d 0,#100020 55%,#03000a 100%);color:white;font-family:'Press Start 2P',monospace}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(0deg,transparent 0 3px,#000 4px 5px)}
+header{text-align:center;padding:30px 12px 20px}
+h1{font-size:clamp(22px,4vw,42px);line-height:1.5;color:var(--yellow);text-shadow:4px 4px var(--pink),0 0 20px var(--pink);margin:10px}
+header p{font-size:9px;color:var(--cyan);line-height:2}
+.back{display:inline-block;color:var(--green);font-size:9px;text-decoration:none;margin-top:8px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:min(1100px,95vw);margin:22px auto}
+.panel{border:3px solid var(--cyan);padding:18px;background:#100829dd;box-shadow:6px 6px 0 var(--pink);min-width:0}
+.panel.p2{border-color:var(--pink);box-shadow:6px 6px 0 var(--cyan)}
+.panel h2{text-align:center;font-size:clamp(12px,2vw,17px);line-height:1.7;color:var(--yellow);margin:5px 0 10px}
+.status{text-align:center;font-size:9px;color:#fff;min-height:28px;line-height:1.7}
+.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.character{appearance:none;cursor:pointer;background:#21113c;color:white;border:2px solid #8061b0;padding:7px 5px;font:inherit;min-width:0;transition:.15s}
+.character:hover:not(:disabled),.character:focus-visible{outline:0;border-color:var(--yellow);transform:translateY(-3px);box-shadow:0 0 15px var(--yellow)}
+.character img{display:block;width:100%;height:clamp(95px,14vw,155px);object-fit:contain;image-rendering:auto;background:linear-gradient(135deg,#36205a,#0c0620);margin-bottom:8px}
+.character span{font-size:8px;display:block;line-height:1.6;overflow-wrap:anywhere}
+.character:disabled{cursor:not-allowed;filter:grayscale(1);opacity:.35;border-color:#555;transform:none;box-shadow:none}
+.character.selected{border-color:var(--green);box-shadow:0 0 18px #39ff1480;background:#16321f}
+.selected-name{text-align:center;color:var(--green);font-size:10px;line-height:1.8;min-height:40px;margin-top:16px}
+.bottom{text-align:center;margin:26px auto 45px;width:min(900px,94vw)}
+#message{font-size:10px;line-height:2;color:var(--cyan);min-height:45px}
+#reset{font:10px 'Press Start 2P';padding:14px 20px;color:#100020;background:var(--yellow);border:0;box-shadow:5px 5px 0 var(--pink);cursor:pointer;margin-top:12px}
+#reset:hover{background:var(--green)}
+.note{font:11px/1.8 Arial,sans-serif;color:#b9adcf;margin-top:20px}
+@media(max-width:650px){.players{grid-template-columns:1fr}.roster{grid-template-columns:repeat(3,minmax(0,1fr))}.character img{height:110px}}
+</style>
+</head>
+<body>
+<header><h1>FIGHT SIMULATOR</h1><p>CHARACTER SELECT // PLAYER 1 VS PLAYER 2</p><a class="back" href="startscreen.html">← BACK TO GAME STATION</a></header>
+<main class="players">
+<section class="panel" data-player="1"><h2>PLAYER 1</h2><div class="status" id="status1">CHOOSE YOUR FIGHTER</div><div class="roster" id="roster1"></div><div class="selected-name" id="chosen1">NO FIGHTER SELECTED</div></section>
+<section class="panel p2" data-player="2"><h2>PLAYER 2</h2><div class="status" id="status2">CHOOSE YOUR FIGHTER</div><div class="roster" id="roster2"></div><div class="selected-name" id="chosen2">NO FIGHTER SELECTED</div></section>
+</main>
+<div class="bottom"><div id="message">PLAYER 1: PICK A CHARACTER TO BEGIN!</div><button id="reset" type="button">↻ RESET PICKS</button><div class="note">Each fighter can only be selected by one player. The other player's chosen fighter is locked.</div></div>
+<script>
+const characters = [
+  {name:"Theo", image:"theo.jpg"},
+  {name:"Connie", image:"connie.jpg"},
+  {name:"Isak", image:"isak.jpg"},
+  {name:"Nova", image:"nova.jpg"},
+  {name:"Santa", image:"santa.jpg"}
+];
+const picks = {1:null, 2:null};
+const rosters = {1:document.getElementById("roster1"),2:document.getElementById("roster2")};
+
+function render(){
+  for(const player of [1,2]){
+    rosters[player].replaceChildren();
+    document.getElementById("chosen"+player).textContent =
+      picks[player] ? "★ "+picks[player]+" SELECTED ★" : "NO FIGHTER SELECTED";
+    document.getElementById("status"+player).textContent =
+      picks[player] ? "FIGHTER LOCKED IN!" : "CHOOSE YOUR FIGHTER";
+    for(const character of characters){
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="character"+(picks[player]===character.name?" selected":"");
+      button.disabled=Boolean(picks[3-player]) && picks[3-player]===character.name;
+      button.setAttribute("aria-label","Player "+player+" choose "+character.name);
+      const img=document.createElement("img");
+      img.src=character.image;
+      img.alt=character.name;
+      img.onerror=()=>{img.alt=character.name+" image missing";img.style.opacity=".25";};
+      const label=document.createElement("span");
+      label.textContent=character.name.toUpperCase()+(button.disabled?" — TAKEN":"");
+      button.append(img,label);
+      button.addEventListener("click",()=>choose(player,character.name));
+      rosters[player].append(button);
+    }
+  }
+  const msg=document.getElementById("message");
+  if(picks[1] && picks[2]) msg.textContent="FIGHTERS READY: "+picks[1].toUpperCase()+" VS "+picks[2].toUpperCase()+"! LET THE BATTLE BEGIN!";
+  else if(picks[1]) msg.textContent="PLAYER 1 PICKED "+picks[1].toUpperCase()+". PLAYER 2, YOUR TURN!";
+  else if(picks[2]) msg.textContent="PLAYER 2 PICKED "+picks[2].toUpperCase()+". PLAYER 1, YOUR TURN!";
+  else msg.textContent="PLAYER 1: PICK A CHARACTER TO BEGIN!";
+}
+function choose(player,name){
+  if(picks[3-player]===name) return;
+  picks[player]=picks[player]===name?null:name;
+  render();
+}
+document.getElementById("reset").addEventListener("click",()=>{picks[1]=null;picks[2]=null;render();});
+render();
+</script>
+</body></html>
