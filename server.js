@@ -21,6 +21,14 @@ const characters = ['Theo', 'Connie', 'Isak', 'Nova', 'Santa'];
 const maps = [
   "Zenita and Jan-Åke's House", 'Fröjered', 'Planet Plant', 'London Eye', 'Tired Isak'
 ];
+// Arena image filenames match the current GitHub repository (case-sensitive).
+const MAP_BACKGROUNDS = {
+  "Zenita and Jan-Åke's House": 'zenita.jpg',
+  'Fröjered': 'frojered.png',
+  'Planet Plant': 'planet.jpg',
+  'London Eye': 'london.jpg',
+  'Tired Isak': 'tiredisak.jpg' // Upload this image later; otherwise the fallback background is used.
+};
 
 // Update filenames here if you later put assets in a subfolder or rename them.
 // These are the files needed for a character to be playable, not just selectable.
@@ -68,7 +76,8 @@ function publicState(room) {
     animation: room.animation,
     lastResult: room.lastResult,
     winner: room.winner,
-    map: room.mapPicks[1] || room.mapPicks[2] || null
+    map: room.mapPicks[1] || room.mapPicks[2] || null,
+    mapBackground: MAP_BACKGROUNDS[room.mapPicks[1] || room.mapPicks[2]] || null
   };
 }
 function updateRoom(code) {
