@@ -292,7 +292,7 @@ button:disabled {
   margin:14px;
 }
 
-/* PERMANENT FIGHT VIDEO AREA */
+/* FIGHT ANIMATION AREA */
 
 .fightMedia {
   margin-top:25px;
@@ -534,8 +534,6 @@ body.battle-background .panel {
 
     </div>
 
-    <!-- PERMANENT ANIMATION DISPLAY BELOW THE FIGHTING BOARD -->
-
     <section class="fightMedia">
       <h2>FIGHT ANIMATIONS</h2>
 
@@ -592,12 +590,6 @@ const maps = [
   {name:'Tired Isak',image:'tiredisak.jpg'}
 ];
 
-/*
-  All character animation filenames.
-
-  Keep these filenames synchronized with the server.
-*/
-
 const ACTION_MEDIA = {
   Theo: {
     punch:'slag.mp4',
@@ -635,12 +627,60 @@ const ACTION_MEDIA = {
   }
 };
 
+const ACTION_SOUNDS = {
+  Theo: {
+    punch:'theopunch.m4a',
+    block:'theoblock.m4a',
+    special:'theospecial.m4a',
+    meditate:'theomedi.m4a',
+    theoPower:'theosuper.m4a'
+  },
+
+  Connie: {
+    punch:'Connie punch.m4a',
+    block:'connieblock.m4a',
+    special:'conniespecial.m4a',
+    meditate:'Conniemedi.m4a'
+  },
+
+  Isak: {
+    punch:'isakpunch.m4a',
+    block:'isakblock.m4a',
+    special:'isakspecial.m4a',
+    meditate:'isakmedi.m4a'
+  },
+
+  Nova: {
+    punch:'novapunch.m4a',
+    block:'novablock.m4a',
+    special:'novaspecial.m4a',
+    meditate:'novamedi.m4a',
+    novaCry:'novasuper.m4a'
+  },
+
+  Santa: {
+    punch:'santapunch.m4a',
+    block:'santablock.m4a',
+    special:'santaspecial.m4a',
+    meditate:'santamedi.m4a',
+    santaEvade:'santasuper.m4a'
+  }
+};
+
+const WINNER_SOUND = 'thewinner.m4a';
+
 let player = null;
 let roomCode = null;
 let state = null;
 let animating = false;
+let winnerSoundPlayed = false;
+let currentRoundAnimation = null;
 
 const $ = id => document.getElementById(id);
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve,ms));
+}
 
 function show(id) {
   ['lobby','characterScreen','mapScreen','battleScreen']
@@ -861,18 +901,16 @@ function makeButton(label,cls,action,disabled=false) {
 }
 
 /*
-  DISPLAY A FIGHT ANIMATION.
+  PLAY ONE ACTION.
 
-  This function works with both:
-  1. Immediate local button presses.
-  2. The server's roundAnimation event.
-
-  Server-provided asset paths take priority.
+  1. Display its image or video.
+  2. Wait until the video finishes.
+  3. Play the character's sound.
+  4. Wait until the sound finishes.
 */
 
-function showFightMedia(p, action) {
+async function playFightMedia(p,action) {
   const fighter = state?.fighters?.[p];
-
   const character = action.character || fighter?.character;
 
   if (!character) return;
@@ -885,69 +923,103 @@ function showFightMedia(p, action) {
 
   holder.replaceChildren();
 
-  // Meditate deliberately has no animation.
-
-  if (action.type === 'meditate') {
-    holder.textContent = 'MEDITATING — NO ANIMATION AVAILABLE';
-    return;
-  }
-
   const mediaKey =
     action.type === 'power'
       ? action.powerId
       : action.type;
 
-  const asset =
-    action.asset ||
-    ACTION_MEDIA[character]?.[mediaKey];
+  let asset = action.asset || ACTION_MEDIA[character]?.[mediaKey];
 
-  if (!asset) {
-    holder.textContent = 'NO ANIMATION AVAILABLE';
-    return;
+  // Every character uses the same meditation image.
+  if (action.type === 'meditate') {
+    asset = 'meditate.jpg';
   }
 
-  const isImage = /\.(png|jpg|jpeg|webp)$/i.test(asset);
+  const soundFile = ACTION_SOUNDS[character]?.[mediaKey];
 
-  if (isImage) {
-    const img = document.createElement('img');
+  if (asset) {
+    const isImage = /\.(png|jpg|jpeg|webp)$/i.test(asset);
 
-    img.src = asset;
-    img.alt = action.label || mediaKey;
+    if (isImage) {
+      const img = document.createElement('img');
 
-    img.onerror = () => {
-      holder.textContent = `IMAGE NOT FOUND: ${asset}`;
-    };
+      img.src = asset;
+      img.alt = action.label || mediaKey;
 
-    holder.append(img);
+      holder.append(img);
 
-    return;
+      // Keep images visible for a moment before the sound.
+      await wait(1500);
+
+    } else {
+      const video = document.createElement('video');
+
+      video.src = asset;
+      video.autoplay = true;
+      video.loop = false;
+      video.muted = true;
+      video.playsInline = true;
+      video.controls = false;
+      video.preload = 'auto';
+
+      holder.append(video);
+
+      await new Promise(resolve => {
+        let finished = false;
+
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          resolve();
+        };
+
+        video.addEventListener('ended',finish,{once:true});
+        video.addEventListener('error',finish,{once:true});
+
+        const timeout = setTimeout(finish,30000);
+
+        video.addEventListener('ended',() => clearTimeout(timeout),{once:true});
+        video.addEventListener('error',() => clearTimeout(timeout),{once:true});
+
+        video.play().catch(finish);
+      });
+    }
+
+  } else {
+    holder.textContent = 'ACTION';
+    await wait(1000);
   }
 
-  const video = document.createElement('video');
+  // Sound starts AFTER the animation.
+  if (soundFile) {
+    const audio = new Audio(soundFile);
 
-  video.src = asset;
-  video.autoplay = true;
-  video.loop = true;
-  video.muted = true;
-  video.playsInline = true;
-  video.controls = true;
-  video.preload = 'auto';
+    audio.preload = 'auto';
 
-  video.onerror = () => {
-    holder.textContent = `VIDEO NOT FOUND: ${asset}`;
-  };
+    await new Promise(resolve => {
+      let finished = false;
 
-  holder.append(video);
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        resolve();
+      };
 
-  video.play().catch(() => {
-    // Some browsers block autoplay.
-    // The controls remain available for manual playback.
-    video.controls = true;
-  });
+      audio.addEventListener('ended',finish,{once:true});
+      audio.addEventListener('error',finish,{once:true});
+
+      const timeout = setTimeout(finish,30000);
+
+      audio.addEventListener('ended',() => clearTimeout(timeout),{once:true});
+      audio.addEventListener('error',() => clearTimeout(timeout),{once:true});
+
+      audio.play().catch(finish);
+    });
+  }
 }
 
 /*
-  Render the current fight and action buttons.
+  BATTLE DISPLAY.
 */
 
 function renderBattle() {
@@ -1094,21 +1166,21 @@ function renderBattle() {
     }
 
     if (submitted) {
-      const wait = document.createElement('div');
+      const waitMessage = document.createElement('div');
 
-      wait.className = 'hint';
-      wait.textContent = 'ACTION LOCKED — WAITING FOR OPPONENT';
+      waitMessage.className = 'hint';
+      waitMessage.textContent = 'ACTION LOCKED — WAITING FOR OPPONENT';
 
-      box.append(wait);
+      box.append(waitMessage);
     }
 
     if (f.stunned) {
-      const wait = document.createElement('div');
+      const waitMessage = document.createElement('div');
 
-      wait.className = 'hint';
-      wait.textContent = 'STUNNED: YOUR NEXT TURN IS SKIPPED';
+      waitMessage.className = 'hint';
+      waitMessage.textContent = 'STUNNED: YOUR NEXT TURN IS SKIPPED';
 
-      box.append(wait);
+      box.append(waitMessage);
     }
   }
 
@@ -1131,27 +1203,34 @@ function renderBattle() {
     $('message').textContent =
       'MATCH OVER. THE RESULT HAS BEEN SENT TO THE SCOREBOARD WHEN DATABASE SETUP IS ENABLED.';
 
+    if (!winnerSoundPlayed) {
+      winnerSoundPlayed = true;
+
+      const audio = new Audio(WINNER_SOUND);
+      audio.play().catch(error => {
+        console.log('Winner sound could not play:',error);
+      });
+    }
+
   } else {
+    winnerSoundPlayed = false;
+
     $('battle').textContent = 'FIGHT!';
     $('message').textContent = '';
   }
 }
 
 /*
-  When a player presses a button:
-  - Show their animation immediately.
-  - Send their action to the server.
-  - Do not reveal their action to the opponent prematurely.
+  Submit action to server.
+
+  Do NOT play the animation here.
+  Both players must submit first.
 */
 
 function choose(action) {
   if (!state || animating) return;
-
   if (state.stage!=='battle') return;
-
   if (state.submitted[player]) return;
-
-  showFightMedia(player,action);
 
   socket.emit('chooseAction',action);
 }
@@ -1173,7 +1252,7 @@ $('playAgain').onclick = () => {
 };
 
 /*
-  Receive synchronized game state.
+  RECEIVE SYNCHRONIZED GAME STATE.
 */
 
 socket.on('gameState',s => {
@@ -1186,6 +1265,8 @@ socket.on('gameError',message => {
 });
 
 socket.on('playerDisconnected',p => {
+  animating = false;
+
   $('message').textContent =
     `PLAYER ${p} DISCONNECTED. THE ROOM HAS RESET.`;
 });
@@ -1195,46 +1276,52 @@ socket.on('connect_error',() => {
 });
 
 /*
-  Both players have submitted their actions.
+  SYNCHRONIZED TURN ORDER.
 
-  Display both animations below the board.
-  Keep them looping until the next action replaces them.
+  Both players execute this same sequence:
+
+  1. Player 1 animation.
+  2. Player 1 sound.
+  3. Wait one second.
+  4. Player 2 animation.
+  5. Player 2 sound.
+  6. Notify server that the sequence is complete.
 */
 
 socket.on('roundAnimation',async data => {
+  const roundKey = `${roomCode}-${data.round}`;
+
+  if (currentRoundAnimation === roundKey) return;
+
+  currentRoundAnimation = roundKey;
   animating = true;
 
-  // Display both players' animation assets.
+  render();
 
-  for (const p of [1,2]) {
-    const action = data.actions[p];
+  try {
+    await playFightMedia(1,data.actions[1]);
 
-    showFightMedia(p,{
-      character:action.character,
-      type:action.type,
-      powerId:action.powerId,
-      label:action.label,
-      asset:action.asset,
-      mediaType:action.mediaType
-    });
+    await wait(1000);
+
+    await playFightMedia(2,data.actions[2]);
+
+  } catch (error) {
+    console.error('Animation sequence error:',error);
+  } finally {
+    animating = false;
+
+    socket.emit('animationDone');
+
+    if (state) render();
   }
-
-  // Give both clients time to start their animations.
-  // Videos continue looping after this timeout.
-
-  await new Promise(resolve => setTimeout(resolve,1500));
-
-  animating = false;
-
-  // Tell the server this client is ready.
-  socket.emit('animationDone');
-
-  if (state) render();
 });
 
-socket.on('gameOver',() => {
+socket.on('gameOver',data => {
   if (state) {
     state.stage = 'gameover';
+    state.winner = data.winner;
+    state.fighters = data.fighters;
+    state.lastResult = data.result;
     render();
   }
 });
@@ -1249,7 +1336,7 @@ socket.on('scoreSaved',result => {
 });
 
 /*
-  Global scoreboard.
+  GLOBAL SCOREBOARD.
 */
 
 function loadScores() {
