@@ -1,37 +1,606 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EPIC FIGHT BATTLE — Multiplayer</title>
 <script src="/socket.io/socket.io.js"></script>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-:root{--cyan:#00f5ff;--pink:#ff2bd6;--yellow:#fff600;--green:#39ff14;--bg:#100020}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#32105d 0,#100020 55%,#03000a 100%);color:white;font-family:'Press Start 2P',monospace}
-header{text-align:center;padding:20px 10px}h1{font-size:clamp(20px,4vw,38px);color:var(--yellow);text-shadow:4px 4px var(--pink),0 0 20px var(--pink);line-height:1.5}header p{color:var(--cyan);font-size:9px;line-height:2}.back{color:var(--green);font-size:9px;text-decoration:none}.hidden{display:none!important}.screen{width:min(1100px,95vw);margin:18px auto}.center{text-align:center}.panel{background:#100829ee;border:3px solid var(--cyan);padding:18px;box-shadow:6px 6px 0 var(--pink);min-width:0}.p2{border-color:var(--pink);box-shadow:6px 6px 0 var(--cyan)}h2{text-align:center;font-size:clamp(11px,2vw,16px);line-height:1.8;color:var(--yellow)}input,button{font-family:inherit}input{background:#21113c;color:white;border:2px solid var(--cyan);padding:12px;font-size:11px;width:min(100%,240px);text-align:center}.action,.map,.character,.ready,.fightAction{cursor:pointer;border:0;padding:13px;margin:6px;font-size:9px;line-height:1.8;background:var(--yellow);color:#100020;box-shadow:4px 4px 0 var(--pink)}button:disabled{opacity:.3;cursor:not-allowed}.players{display:grid;grid-template-columns:1fr 1fr;gap:22px}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.character{background:#21113c;color:white;border:2px solid #8061b0;padding:6px;margin:0;box-shadow:none}.character img{display:block;width:100%;height:clamp(80px,12vw,145px);object-fit:contain;background:#36205a;margin-bottom:8px}.character span{display:block;font-size:8px;line-height:1.6;overflow-wrap:anywhere}.character.selected{border-color:var(--green);box-shadow:0 0 15px var(--green)}.maintenance{font-size:7px;color:#ff8c8c;line-height:1.7}.status,.selected-name,.map-status{font-size:9px;line-height:1.8;text-align:center;min-height:30px;margin:10px 0}.selected-name{color:var(--green)}.ready{width:100%;background:var(--green);margin:0}.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.map{background:#21113c;color:white;border:3px solid #8061b0;box-shadow:none}.map img{width:100%;height:120px;object-fit:cover;display:block;margin-bottom:10px}.map.selected{border-color:var(--green);box-shadow:0 0 15px var(--green)}#message{color:var(--cyan);font-size:9px;line-height:2;text-align:center;margin:20px auto;width:min(1000px,95vw);min-height:20px}#battle{color:var(--green);text-align:center;font-size:clamp(12px,3vw,20px);line-height:2}.battleGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fighterCard{background:#21113c;border:2px solid var(--cyan);padding:14px;min-width:0}.fighterCard.pink{border-color:var(--pink)}.fighterTitle{color:var(--yellow);font-size:11px;line-height:2}.stats{font-size:9px;line-height:2.2}.bar{height:13px;background:#392650;border:1px solid white;margin:5px 0 10px}.bar>span{display:block;height:100%;background:var(--green);width:100%;transition:width .25s}.manaBar>span{background:var(--cyan)}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:12px}.fightAction{margin:2px;padding:12px 8px;font-size:8px}.fightAction.alt{background:var(--cyan)}.fightAction.power{background:var(--pink);color:white}.hint{font-size:8px;line-height:1.9;color:var(--cyan)}.roundInfo{text-align:center;color:var(--yellow);font-size:10px;line-height:2;margin:14px}.resultLog{font-size:8px;line-height:2;color:white;margin-top:12px}.scoreRows{font-size:8px;line-height:2.2;text-align:left;max-width:600px;margin:10px auto}.scoreRows div{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px;border-bottom:1px solid #52376d;padding:5px}.roundMedia{display:none;margin:18px 0 8px;padding:14px;background:#080014ef;border:3px solid var(--yellow);box-shadow:4px 4px 0 var(--pink)}.roundMedia.active{display:block}.roundMedia h3{text-align:center;color:var(--yellow);font-size:10px;line-height:1.8;margin:4px 0 12px}.mediaGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mediaBox{min-width:0;border:1px solid var(--cyan);padding:8px;background:#100829}.mediaBox video,.mediaBox img{display:block;width:100%;max-height:42vh;min-height:120px;object-fit:contain;background:#000}.mediaName{font-size:8px;color:var(--yellow);line-height:2;text-align:center}.mediaHint{font-size:7px;line-height:1.8;color:var(--cyan);text-align:center;margin:10px 0 0}.gameover{color:var(--yellow);font-size:13px;line-height:2;text-align:center}.nameRow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px}.maintenanceNote{color:#ffaaaa;font-size:7px;line-height:1.8;margin-top:7px}
 
-body.battle-background {
-  background-image: linear-gradient(rgba(7,0,18,.66),rgba(7,0,18,.78)), var(--arena-image,linear-gradient(135deg,#32105d,#03000a));
-  background-position:center center; background-size:cover; background-repeat:no-repeat; background-attachment:fixed;
+:root{
+ --cyan:#00f5ff;
+ --pink:#ff2bd6;
+ --yellow:#fff600;
+ --green:#39ff14;
+ --bg:#100020;
+ --gold:#ffd700;
 }
-body.battle-background .panel { background:rgba(16,8,41,.82); backdrop-filter:blur(2px); }
 
-@media(max-width:650px){.players,.battleGrid,.mediaGrid{grid-template-columns:1fr}.character img{height:105px}.panel{padding:12px}.screen{margin:10px auto}}
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(ellipse at center,#32105d 0,#100020 55%,#03000a 100%);
+ color:white;
+ font-family:'Press Start 2P',monospace;
+ overflow-x:hidden;
+}
+
+header{text-align:center;padding:20px 10px}
+
+h1{
+ font-size:clamp(20px,4vw,38px);
+ color:var(--yellow);
+ text-shadow:4px 4px var(--pink),0 0 20px var(--pink);
+ line-height:1.5;
+}
+
+header p{color:var(--cyan);font-size:9px;line-height:2}
+.back{color:var(--green);font-size:9px;text-decoration:none}
+.hidden{display:none!important}
+
+.screen{width:min(1100px,95vw);margin:18px auto}
+.center{text-align:center}
+
+.panel{
+ background:#100829ee;
+ border:3px solid var(--cyan);
+ padding:18px;
+ box-shadow:6px 6px 0 var(--pink);
+ min-width:0;
+}
+
+.p2{border-color:var(--pink);box-shadow:6px 6px 0 var(--cyan)}
+
+h2{
+ text-align:center;
+ font-size:clamp(11px,2vw,16px);
+ line-height:1.8;
+ color:var(--yellow);
+}
+
+input,button{font-family:inherit}
+
+input{
+ background:#21113c;
+ color:white;
+ border:2px solid var(--cyan);
+ padding:12px;
+ font-size:11px;
+ width:min(100%,240px);
+ text-align:center;
+}
+
+.action,.map,.character,.ready,.fightAction{
+ cursor:pointer;
+ border:0;
+ padding:13px;
+ margin:6px;
+ font-size:9px;
+ line-height:1.8;
+ background:var(--yellow);
+ color:#100020;
+ box-shadow:4px 4px 0 var(--pink);
+}
+
+button:disabled{opacity:.3;cursor:not-allowed}
+
+.players{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+
+.character{
+ background:#21113c;
+ color:white;
+ border:2px solid #8061b0;
+ padding:6px;
+ margin:0;
+ box-shadow:none;
+}
+
+.character img{
+ display:block;
+ width:100%;
+ height:clamp(80px,12vw,145px);
+ object-fit:contain;
+ background:#36205a;
+ margin-bottom:8px;
+}
+
+.character span{
+ display:block;
+ font-size:8px;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+
+.character.selected{border-color:var(--green);box-shadow:0 0 15px var(--green)}
+.maintenance{font-size:7px;color:#ff8c8c;line-height:1.7}
+
+.status,.selected-name,.map-status{
+ font-size:9px;
+ line-height:1.8;
+ text-align:center;
+ min-height:30px;
+ margin:10px 0;
+}
+
+.selected-name{color:var(--green)}
+.ready{width:100%;background:var(--green);margin:0}
+
+.maps{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:14px;
+}
+
+.map{
+ background:#21113c;
+ color:white;
+ border:3px solid #8061b0;
+ box-shadow:none;
+}
+
+.map img{
+ width:100%;
+ height:120px;
+ object-fit:cover;
+ display:block;
+ margin-bottom:10px;
+}
+
+.map.selected{border-color:var(--green);box-shadow:0 0 15px var(--green)}
+
+#message{
+ color:var(--cyan);
+ font-size:9px;
+ line-height:2;
+ text-align:center;
+ margin:20px auto;
+ width:min(1000px,95vw);
+ min-height:20px;
+}
+
+#battle{
+ color:var(--green);
+ text-align:center;
+ font-size:clamp(12px,3vw,20px);
+ line-height:2;
+}
+
+.battleGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.fighterCard{
+ background:#21113c;
+ border:2px solid var(--cyan);
+ padding:14px;
+ min-width:0;
+}
+
+.fighterCard.pink{border-color:var(--pink)}
+.fighterTitle{color:var(--yellow);font-size:11px;line-height:2}
+.stats{font-size:9px;line-height:2.2}
+
+.bar{
+ height:13px;
+ background:#392650;
+ border:1px solid white;
+ margin:5px 0 10px;
+}
+
+.bar>span{
+ display:block;
+ height:100%;
+ background:var(--green);
+ width:100%;
+ transition:width .25s;
+}
+
+.manaBar>span{background:var(--cyan)}
+
+.nameRow{
+ display:flex;
+ gap:8px;
+ justify-content:center;
+ align-items:center;
+ flex-wrap:wrap;
+ margin:10px;
+}
+
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:5px;
+ margin-top:12px;
+}
+
+.fightAction{margin:2px;padding:12px 8px;font-size:8px}
+.fightAction.alt{background:var(--cyan)}
+.fightAction.power{background:var(--pink);color:white}
+
+.hint{font-size:8px;line-height:1.9;color:var(--cyan)}
+.roundInfo{text-align:center;color:var(--yellow);font-size:10px;line-height:2;margin:14px}
+.resultLog{font-size:8px;line-height:2;color:white;margin-top:12px}
+
+.scoreRows{
+ font-size:8px;
+ line-height:2.2;
+ text-align:left;
+ max-width:600px;
+ margin:10px auto;
+}
+
+.scoreRows div{
+ display:grid;
+ grid-template-columns:2fr 1fr 1fr 1fr 1fr;
+ gap:8px;
+ border-bottom:1px solid #52376d;
+ padding:5px;
+}
+
+.roundMedia{
+ display:none;
+ margin:18px 0 8px;
+ padding:14px;
+ background:#080014ef;
+ border:3px solid var(--yellow);
+ box-shadow:4px 4px 0 var(--pink);
+}
+
+.roundMedia.active{display:block}
+
+.roundMedia h3{
+ text-align:center;
+ color:var(--yellow);
+ font-size:10px;
+ line-height:1.8;
+ margin:4px 0 12px;
+}
+
+.mediaGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mediaBox{min-width:0;border:1px solid var(--cyan);padding:8px;background:#100829}
+
+.mediaBox video,.mediaBox img{
+ display:block;
+ width:100%;
+ max-height:42vh;
+ min-height:120px;
+ object-fit:contain;
+ background:#000;
+}
+
+.mediaName{font-size:8px;color:var(--yellow);line-height:2;text-align:center}
+.mediaHint{font-size:7px;line-height:1.8;color:var(--cyan);text-align:center;margin:10px 0 0}
+.gameover{color:var(--yellow);font-size:13px;line-height:2;text-align:center}
+.maintenanceNote{color:#ffaaaa;font-size:7px;line-height:1.8;margin-top:7px}
+
+body.battle-background{
+ background-image:linear-gradient(rgba(7,0,18,.66),rgba(7,0,18,.78)),var(--arena-image,linear-gradient(135deg,#32105d,#03000a));
+ background-position:center center;
+ background-size:cover;
+ background-repeat:no-repeat;
+ background-attachment:fixed;
+}
+
+body.battle-background .panel{
+ background:rgba(16,8,41,.82);
+ backdrop-filter:blur(2px);
+}
+
+/* VICTORY POPUP */
+
+.victory-overlay{
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+ background:rgba(4,0,18,.88);
+ backdrop-filter:blur(7px);
+ overflow:hidden;
+}
+
+.victory-popup{
+ position:relative;
+ z-index:2;
+ width:min(650px,95vw);
+ padding:35px 20px;
+ text-align:center;
+ border:5px solid var(--gold);
+ border-radius:18px;
+ background:
+  radial-gradient(circle at top,#7042b8 0,#241044 55%,#100020 100%);
+ box-shadow:
+  0 0 25px var(--gold),
+  0 0 65px #ff8c00,
+  inset 0 0 35px rgba(255,215,0,.2);
+ animation:victoryEntrance .8s cubic-bezier(.16,1,.3,1) both;
+}
+
+@keyframes victoryEntrance{
+ from{opacity:0;transform:scale(.3) rotate(-8deg)}
+ to{opacity:1;transform:scale(1) rotate(0)}
+}
+
+.victory-trophy{
+ font-size:75px;
+ margin-bottom:12px;
+ animation:trophyFloat 2s ease-in-out infinite;
+ filter:drop-shadow(0 0 15px gold);
+}
+
+@keyframes trophyFloat{
+ 0%,100%{transform:translateY(0) rotate(-5deg)}
+ 50%{transform:translateY(-13px) rotate(5deg)}
+}
+
+.victory-subtitle{
+ color:var(--cyan);
+ font-size:9px;
+ line-height:2;
+ margin-bottom:12px;
+}
+
+.victory-heading{
+ color:var(--gold);
+ font-size:clamp(25px,6vw,48px);
+ line-height:1.5;
+ text-shadow:
+  3px 3px #ff2bd6,
+  0 0 15px gold,
+  0 0 35px orange;
+ margin:10px 0;
+ animation:victoryGlow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes victoryGlow{
+ from{filter:brightness(1)}
+ to{filter:brightness(1.7)}
+}
+
+.victory-divider{
+ height:4px;
+ width:75%;
+ margin:20px auto;
+ background:linear-gradient(90deg,transparent,gold,white,gold,transparent);
+}
+
+.winner-intro{
+ color:white;
+ font-size:clamp(10px,2.5vw,16px);
+ line-height:2;
+ margin:22px 0;
+ text-shadow:0 0 12px white;
+}
+
+.winner-name{
+ min-height:65px;
+ color:#fff600;
+ font-size:clamp(18px,5vw,35px);
+ line-height:1.6;
+ overflow-wrap:anywhere;
+ text-shadow:
+  3px 3px #ff2bd6,
+  0 0 15px gold,
+  0 0 35px orange;
+ animation:winnerReveal .7s ease-out both;
+}
+
+@keyframes winnerReveal{
+ from{opacity:0;transform:scale(.2)}
+ to{opacity:1;transform:scale(1)}
+}
+
+.victory-stars{
+ color:gold;
+ font-size:22px;
+ letter-spacing:8px;
+ margin:20px 0;
+ text-shadow:0 0 12px gold;
+}
+
+.victory-button{
+ margin-top:15px;
+ padding:16px 25px;
+ border:3px solid white;
+ border-radius:8px;
+ background:linear-gradient(135deg,#ffd700,#ff8c00);
+ color:#210b35;
+ font-size:10px;
+ cursor:pointer;
+ box-shadow:0 0 20px gold;
+}
+
+.victory-button:hover{
+ transform:scale(1.08);
+ box-shadow:0 0 35px gold;
+}
+
+/* CONFETTI */
+
+.confetti-container{
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ overflow:hidden;
+ z-index:1;
+}
+
+.confetti-piece{
+ position:absolute;
+ top:-25px;
+ width:10px;
+ height:17px;
+ opacity:.95;
+ animation:confettiFall linear forwards;
+}
+
+@keyframes confettiFall{
+ 0%{transform:translateY(-30px) rotate(0deg);opacity:1}
+ 100%{transform:translateY(110vh) rotate(1000deg);opacity:.2}
+}
+
+@media(max-width:650px){
+ .players,.battleGrid,.mediaGrid{grid-template-columns:1fr}
+ .character img{height:105px}
+ .panel{padding:12px}
+ .screen{margin:10px auto}
+ .victory-popup{padding:25px 12px}
+}
 </style>
 </head>
+
 <body>
-<header><h1>EPIC FIGHT BATTLE</h1><p>ONLINE MULTIPLAYER // FIGHT YOUR FRIEND OR FOE </p><a class="back" href="startscreen.html">← BACK TO GAME STATION</a></header>
-<main id="lobby" class="screen center"><div class="panel"><h2>MULTIPLAYER LOBBY</h2><button class="action" id="create">CREATE ROOM</button><p class="hint">OR JOIN AN EXISTING ROOM</p><input id="roomInput" maxlength="4" placeholder="ROOM CODE"><button class="action" id="join">JOIN ROOM</button><div id="roomInfo" class="hint"></div></div><div class="panel" style="margin-top:22px"><h2>GLOBAL SCOREBOARD</h2><div class="hint">PLAYER // WINS // LOSSES // WIN % // STREAK</div><div id="scores" class="scoreRows">Loading scores…</div><div id="scoreStatus" class="hint"></div></div></main>
-<main id="characterScreen" class="screen hidden"><div class="center hint" id="roomLabel"></div><div class="players"><section class="panel"><h2>PLAYER 1</h2><div class="status" id="status1"></div><div class="roster" id="roster1"></div><div class="selected-name" id="chosen1"></div><button class="ready" id="ready1">PLAYER 1 — READY!</button></section><section class="panel p2"><h2>PLAYER 2</h2><div class="status" id="status2"></div><div class="roster" id="roster2"></div><div class="selected-name" id="chosen2"></div><button class="ready" id="ready2">PLAYER 2 — READY!</button></section></div></main>
-<main id="mapScreen" class="screen hidden"><div class="panel"><h2>CHOOSE YOUR BATTLE ARENA</h2><p class="map-status" id="mapMessage">BOTH PLAYERS MUST SELECT THE SAME MAP!</p><div class="maps" id="mapList"></div><div class="map-status" id="mapStatus1"></div><div class="map-status" id="mapStatus2"></div></div></main>
-<main id="battleScreen" class="screen hidden"><div class="panel"><h2 id="battle">LET THE BATTLE BEGIN!</h2><div id="battleDetails" class="center hint"></div><div class="roundInfo" id="roundInfo"></div><div class="battleGrid"><section class="fighterCard"><div class="fighterTitle" id="fighterName1">PLAYER 1</div><div class="stats" id="stats1"></div><div class="bar"><span id="hpBar1"></span></div><div class="stats" id="manaText1"></div><div class="bar manaBar"><span id="manaBar1" style="width:0%"></span></div><div class="nameRow"><input id="name1" maxlength="18" placeholder="PLAYER 1 NAME"><button class="action" id="saveName1">SAVE NAME</button></div><div class="actions" id="actions1"></div></section><section class="fighterCard pink"><div class="fighterTitle" id="fighterName2">PLAYER 2</div><div class="stats" id="stats2"></div><div class="bar"><span id="hpBar2"></span></div><div class="stats" id="manaText2"></div><div class="bar manaBar"><span id="manaBar2" style="width:0%"></span></div><div class="nameRow"><input id="name2" maxlength="18" placeholder="PLAYER 2 NAME"><button class="action" id="saveName2">SAVE NAME</button></div><div class="actions" id="actions2"></div></section></div><section id="roundMedia" class="roundMedia" aria-live="polite"><h3 id="animationTitle">ROUND ACTIONS</h3><div class="mediaGrid"><div class="mediaBox"><div class="mediaName" id="animName1"></div><div id="animMedia1"></div></div><div class="mediaBox"><div class="mediaName" id="animName2"></div><div id="animMedia2"></div></div></div><p class="mediaHint" id="animationHint">ROUND ACTION ANIMATIONS APPEAR HERE.</p></section><div class="resultLog" id="resultLog"></div><div class="center"><button class="action hidden" id="playAgain">PLAY AGAIN</button></div></div></main>
+
+<header>
+ <h1>EPIC FIGHT BATTLE</h1>
+ <p>ONLINE MULTIPLAYER // PLAYER 1 VS PLAYER 2</p>
+ <a class="back" href="startscreen.html">← BACK TO GAME STATION</a>
+</header>
+
+<main id="lobby" class="screen center">
+ <div class="panel">
+  <h2>MULTIPLAYER LOBBY</h2>
+  <button class="action" id="create">CREATE ROOM</button>
+  <p class="hint">OR JOIN AN EXISTING ROOM</p>
+  <input id="roomInput" maxlength="4" placeholder="ROOM CODE">
+  <button class="action" id="join">JOIN ROOM</button>
+  <div id="roomInfo" class="hint"></div>
+ </div>
+
+ <div class="panel" style="margin-top:22px">
+  <h2>GLOBAL SCOREBOARD</h2>
+  <div class="hint">PLAYER // WINS // LOSSES // WIN % // STREAK</div>
+  <div id="scores" class="scoreRows">Loading scores…</div>
+  <div id="scoreStatus" class="hint"></div>
+ </div>
+</main>
+
+<main id="characterScreen" class="screen hidden">
+ <div class="center hint" id="roomLabel"></div>
+ <div class="players">
+  <section class="panel">
+   <h2>PLAYER 1</h2>
+   <div class="status" id="status1"></div>
+   <div class="roster" id="roster1"></div>
+   <div class="selected-name" id="chosen1"></div>
+   <button class="ready" id="ready1">PLAYER 1 — READY!</button>
+  </section>
+
+  <section class="panel p2">
+   <h2>PLAYER 2</h2>
+   <div class="status" id="status2"></div>
+   <div class="roster" id="roster2"></div>
+   <div class="selected-name" id="chosen2"></div>
+   <button class="ready" id="ready2">PLAYER 2 — READY!</button>
+  </section>
+ </div>
+</main>
+
+<main id="mapScreen" class="screen hidden">
+ <div class="panel">
+  <h2>CHOOSE YOUR BATTLE ARENA</h2>
+  <p class="map-status" id="mapMessage">BOTH PLAYERS MUST SELECT THE SAME MAP!</p>
+  <div class="maps" id="mapList"></div>
+  <div class="map-status" id="mapStatus1"></div>
+  <div class="map-status" id="mapStatus2"></div>
+ </div>
+</main>
+
+<main id="battleScreen" class="screen hidden">
+ <div class="panel">
+  <h2 id="battle">LET THE BATTLE BEGIN!</h2>
+  <div id="battleDetails" class="center hint"></div>
+  <div class="roundInfo" id="roundInfo"></div>
+
+  <div class="battleGrid">
+   <section class="fighterCard">
+    <div class="fighterTitle" id="fighterName1">PLAYER 1</div>
+    <div class="stats" id="stats1"></div>
+    <div class="bar"><span id="hpBar1"></span></div>
+    <div class="stats" id="manaText1"></div>
+    <div class="bar manaBar"><span id="manaBar1" style="width:0%"></span></div>
+    <div class="nameRow">
+     <input id="name1" maxlength="18" placeholder="PLAYER 1 NAME">
+     <button class="action" id="saveName1">SAVE NAME</button>
+    </div>
+    <div class="actions" id="actions1"></div>
+   </section>
+
+   <section class="fighterCard pink">
+    <div class="fighterTitle" id="fighterName2">PLAYER 2</div>
+    <div class="stats" id="stats2"></div>
+    <div class="bar"><span id="hpBar2"></span></div>
+    <div class="stats" id="manaText2"></div>
+    <div class="bar manaBar"><span id="manaBar2" style="width:0%"></span></div>
+    <div class="nameRow">
+     <input id="name2" maxlength="18" placeholder="PLAYER 2 NAME">
+     <button class="action" id="saveName2">SAVE NAME</button>
+    </div>
+    <div class="actions" id="actions2"></div>
+   </section>
+  </div>
+
+  <section id="roundMedia" class="roundMedia" aria-live="polite">
+   <h3 id="animationTitle">ROUND ACTIONS</h3>
+   <div class="mediaGrid">
+    <div class="mediaBox">
+     <div class="mediaName" id="animName1"></div>
+     <div id="animMedia1"></div>
+    </div>
+    <div class="mediaBox">
+     <div class="mediaName" id="animName2"></div>
+     <div id="animMedia2"></div>
+    </div>
+   </div>
+   <p class="mediaHint" id="animationHint">ROUND ACTION ANIMATIONS APPEAR HERE.</p>
+  </section>
+
+  <div class="resultLog" id="resultLog"></div>
+  <div class="center">
+   <button class="action hidden" id="playAgain">PLAY AGAIN</button>
+  </div>
+ </div>
+</main>
+
 <div id="message"></div>
+
+<!-- VICTORY POPUP -->
+<div id="victoryOverlay" class="victory-overlay hidden">
+ <div id="confettiContainer" class="confetti-container"></div>
+
+ <div class="victory-popup">
+  <div class="victory-trophy">🏆</div>
+  <div class="victory-subtitle">EPIC FIGHT BATTLE</div>
+  <h1 class="victory-heading">VICTORY!</h1>
+  <div class="victory-divider"></div>
+  <div class="winner-intro">THE WINNER IS...</div>
+  <div id="winnerName" class="winner-name">WAIT FOR IT...</div>
+  <div class="victory-stars">★ ★ ★ ★ ★</div>
+  <button id="victoryContinue" class="victory-button">CONTINUE</button>
+ </div>
+</div>
+
+<!-- INTRO MUSIC -->
+<audio id="introMusic" loop preload="auto"></audio>
 
 <script>
 const socket=io();
+
 const characters=[
- {name:'Theo',image:'theo.jpeg'},{name:'Connie',image:'connie.png'},{name:'Isak',image:'isak.png'},{name:'Nova',image:'nova.png'},{name:'Santa',image:'santa.png'}
+ {name:'Theo',image:'theo.jpeg'},
+ {name:'Connie',image:'connie.png'},
+ {name:'Isak',image:'isak.png'},
+ {name:'Nova',image:'nova.png'},
+ {name:'Santa',image:'santa.png'}
 ];
+
 const maps=[
  {name:"Zenita and Jan-Åke's House",image:'zenita.jpg'},
  {name:'Fröjered',image:'frojered.png'},
@@ -39,193 +608,857 @@ const maps=[
  {name:'London Eye',image:'london.jpg'},
  {name:'Tired Isak',image:'tiredisak.jpg'}
 ];
-let player=null,roomCode=null,state=null,animating=false;
-let lastAnimationKey=null, animationDoneKey=null, winnerSoundPlayed=false;
+
+let player=null;
+let roomCode=null;
+let state=null;
+let animating=false;
+let winnerSoundPlayed=false;
 let actionAudio=null;
+let confettiInterval=null;
+let introStarted=false;
+let lastAnimationKey=null;
+
 const $=id=>document.getElementById(id);
 
-// Try the repository root and common asset folders, in order.
+/* ASSET PATHS */
+
 function assetCandidates(filename){
- if(!filename)return [];
- const clean=String(filename).replace(/^\/+/, '');
- return [clean,`assets/${clean}`,`images/${clean}`,`videos/${clean}`,`media/${clean}`,`sounds/${clean}`,`assets/images/${clean}`,`assets/videos/${clean}`,`assets/media/${clean}`,`assets/sounds/${clean}`];
+ return [
+  filename,
+  'assets/'+filename,
+  'images/'+filename,
+  'videos/'+filename,
+  'media/'+filename,
+  'sounds/'+filename,
+  'assets/images/'+filename,
+  'assets/videos/'+filename,
+  'assets/media/'+filename,
+  'assets/sounds/'+filename
+ ];
 }
-function setImageSource(img,filename){
- const candidates=assetCandidates(filename);let index=0;
- const tryNext=()=>{if(index>=candidates.length){img.dataset.missing='true';img.alt=(img.alt||filename)+' — FILE NOT FOUND';return;}img.src=candidates[index++];};
- img.onerror=tryNext;tryNext();
+
+/* INTRO MUSIC */
+
+const introMusic=$('introMusic');
+let introCandidateIndex=0;
+const introCandidates=assetCandidates('intro.m4a');
+
+function tryIntroMusic(){
+ if(introCandidateIndex>=introCandidates.length)return;
+
+ introMusic.src='/'+introCandidates[introCandidateIndex];
+ introMusic.volume=.45;
+
+ const attempt=introMusic.play();
+
+ if(attempt&&typeof attempt.catch==='function'){
+  attempt.catch(()=>{
+   if(!introStarted){
+    introCandidateIndex++;
+    if(introCandidateIndex<introCandidates.length){
+     tryIntroMusic();
+    }
+   }
+  });
+ }
 }
-function stopActionAudio(){
- if(actionAudio){actionAudio.pause();actionAudio.onended=null;actionAudio.onerror=null;actionAudio.oncanplay=null;actionAudio.currentTime=0;actionAudio.removeAttribute('src');actionAudio.load();}
+
+function startIntroMusic(){
+ if(!introMusic.paused)return;
+
+ if(!introMusic.src){
+  introCandidateIndex=0;
+  tryIntroMusic();
+  return;
+ }
+
+ introMusic.play().catch(()=>{});
 }
+
+function stopIntroMusic(){
+ introMusic.pause();
+ introMusic.currentTime=0;
+ introStarted=false;
+}
+
+introMusic.addEventListener('play',()=>{
+ introStarted=true;
+});
+
+document.addEventListener('pointerdown',()=>{
+ if(!$('battleScreen').classList.contains('hidden'))return;
+ if(!$('victoryOverlay').classList.contains('hidden'))return;
+ startIntroMusic();
+},{once:false});
+
+document.addEventListener('keydown',()=>{
+ if(!$('battleScreen').classList.contains('hidden'))return;
+ startIntroMusic();
+},{once:false});
+
+/* SCREEN MANAGEMENT */
+
 function show(id){
- ['lobby','characterScreen','mapScreen','battleScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
- const inBattle=id==='battleScreen'; document.body.classList.toggle('battle-background',inBattle);
- if(!inBattle)document.body.style.removeProperty('--arena-image');
+ ['lobby','characterScreen','mapScreen','battleScreen'].forEach(x=>{
+  $(x).classList.toggle('hidden',x!==id);
+ });
+
+ const inBattle=id==='battleScreen';
+
+ document.body.classList.toggle('battle-background',inBattle);
+
+ if(!inBattle){
+  document.body.style.removeProperty('--arena-image');
+  startIntroMusic();
+ }else{
+  stopIntroMusic();
+ }
 }
+
 function setArenaBackground(){
  const image=state?.mapBackground;
- document.body.style.setProperty('--arena-image',image?`url("${image}")`:'linear-gradient(135deg,#32105d,#03000a)');
+
+ document.body.style.setProperty(
+  '--arena-image',
+  image?`url("${image}")`:'linear-gradient(135deg,#32105d,#03000a)'
+ );
+
  document.body.classList.add('battle-background');
 }
-function enterRoom(result){if(!result.success){$('roomInfo').textContent=result.error;return;}player=result.player;roomCode=result.code;state=result.state;$('roomLabel').textContent=`ROOM: ${roomCode} // YOU ARE PLAYER ${player}`;show('characterScreen');render();}
-$('create').onclick=()=>socket.emit('createRoom',enterRoom);
-$('join').onclick=()=>socket.emit('joinRoom',{code:$('roomInput').value},enterRoom);
-$('ready1').onclick=()=>{if(player===1)socket.emit('ready');};$('ready2').onclick=()=>{if(player===2)socket.emit('ready');};
-function render(){if(!state)return;
- if(state.stage==='characters')show('characterScreen');if(state.stage==='maps')show('mapScreen');if(['battle','gameover'].includes(state.stage))show('battleScreen');
- if(state.stage==='characters'){
-  for(const p of [1,2]){const roster=$('roster'+p);roster.replaceChildren();const own=p===player,selected=state.picks[p],locked=state.ready[p];$('chosen'+p).textContent=selected?`★ ${selected.toUpperCase()} ★`:'NO FIGHTER SELECTED';$('status'+p).textContent=locked?'PLAYER READY!':selected?'FIGHTER SELECTED':'CHOOSE YOUR FIGHTER';
-   for(const c of characters){const b=document.createElement('button');b.className='character';if(selected===c.name)b.classList.add('selected');const availability=state.availability?.[c.name]||{playable:true,missing:[]};b.disabled=!own||locked||!availability.playable||state.picks[3-p]===c.name;const img=document.createElement('img');img.alt=c.name;setImageSource(img,c.image);const label=document.createElement('span');label.textContent=c.name.toUpperCase();b.append(img,label);if(!availability.playable){const note=document.createElement('div');note.className='maintenance';note.textContent='UNDER MAINTENANCE';const missing=document.createElement('div');missing.className='maintenanceNote';missing.textContent='MISSING: '+availability.missing.join(', ');b.append(note,missing);}else{b.onclick=()=>socket.emit('chooseCharacter',c.name);}roster.append(b);}
-   const ready=$('ready'+p);ready.classList.toggle('hidden',!own);ready.disabled=!own||!selected||locked;ready.textContent=locked?'✓ READY!':`PLAYER ${p} — READY!`;
-  }
-  $('message').textContent=state.ready[1]&&state.ready[2]?'BOTH PLAYERS READY!':'WAITING FOR BOTH PLAYERS TO GET READY!';
+
+/* ROOM MANAGEMENT */
+
+function enterRoom(result){
+ if(!result.success){
+  $('roomInfo').textContent=result.error;
+  return;
  }
- if(state.stage==='maps')renderMaps();
- if(state.stage==='battle'||state.stage==='gameover')renderBattle();
+
+ player=result.player;
+ roomCode=result.code;
+ state=result.state;
+
+ $('roomLabel').textContent=`ROOM: ${roomCode} // YOU ARE PLAYER ${player}`;
+
+ show('characterScreen');
+ render();
 }
-function renderMaps(){const list=$('mapList');list.replaceChildren();for(const map of maps){const b=document.createElement('button');b.className='map';if(state.mapPicks[player]===map.name)b.classList.add('selected');b.disabled=state.stage!=='maps';const img=document.createElement('img');img.alt=map.name;setImageSource(img,map.image);img.onerror=()=>{img.style.display='none';};const label=document.createElement('span');label.textContent=map.name.toUpperCase();b.append(img,label);b.onclick=()=>socket.emit('chooseMap',map.name);list.append(b);}for(const p of [1,2])$('mapStatus'+p).textContent=`PLAYER ${p}: ${state.mapPicks[p]||'WAITING FOR MAP SELECTION'}`;$('mapMessage').textContent=state.mapPicks[1]&&state.mapPicks[2]?(state.mapPicks[1]===state.mapPicks[2]?'MATCHING MAPS!':'THE MAPS DO NOT MATCH! SELECT THE SAME MAP!'):'BOTH PLAYERS MUST SELECT THE SAME MAP!';$('message').textContent='';}
-function makeButton(label,cls,action,disabled=false){const b=document.createElement('button');b.className='fightAction '+(cls||'');b.textContent=label;b.disabled=disabled;b.onclick=action;return b;}
+
+$('create').onclick=()=>socket.emit('createRoom',enterRoom);
+
+$('join').onclick=()=>{
+ socket.emit('joinRoom',{code:$('roomInput').value},enterRoom);
+};
+
+$('ready1').onclick=()=>{
+ if(player===1)socket.emit('ready');
+};
+
+$('ready2').onclick=()=>{
+ if(player===2)socket.emit('ready');
+};
+
+/* RENDERING */
+
+function render(){
+ if(!state)return;
+
+ if(state.stage==='characters')show('characterScreen');
+ if(state.stage==='maps')show('mapScreen');
+ if(['battle','gameover'].includes(state.stage))show('battleScreen');
+
+ if(state.stage==='characters'){
+  for(const p of [1,2]){
+   const roster=$('roster'+p);
+   roster.replaceChildren();
+
+   const own=p===player;
+   const selected=state.picks[p];
+   const locked=state.ready[p];
+
+   $('chosen'+p).textContent=selected?
+    `★ ${selected.toUpperCase()} ★`:
+    'NO FIGHTER SELECTED';
+
+   $('status'+p).textContent=locked?
+    'PLAYER READY!':
+    selected?'FIGHTER SELECTED':'CHOOSE YOUR FIGHTER';
+
+   for(const c of characters){
+    const b=document.createElement('button');
+    b.className='character';
+
+    if(selected===c.name)b.classList.add('selected');
+
+    const availability=state.availability?.[c.name]||{
+     playable:true,
+     missing:[]
+    };
+
+    b.disabled=
+     !own||
+     locked||
+     !availability.playable||
+     state.picks[3-p]===c.name;
+
+    const img=document.createElement('img');
+    img.src=c.image;
+    img.alt=c.name;
+
+    const label=document.createElement('span');
+    label.textContent=c.name.toUpperCase();
+
+    b.append(img,label);
+
+    if(!availability.playable){
+     const note=document.createElement('div');
+     note.className='maintenance';
+     note.textContent='UNDER MAINTENANCE';
+
+     const missing=document.createElement('div');
+     missing.className='maintenanceNote';
+     missing.textContent='MISSING: '+availability.missing.join(', ');
+
+     b.append(note,missing);
+    }else{
+     b.onclick=()=>socket.emit('chooseCharacter',c.name);
+    }
+
+    roster.append(b);
+   }
+
+   const ready=$('ready'+p);
+
+   ready.classList.toggle('hidden',!own);
+   ready.disabled=!own||!selected||locked;
+   ready.textContent=locked?'✓ READY!':`PLAYER ${p} — READY!`;
+  }
+
+  $('message').textContent=
+   state.ready[1]&&state.ready[2]?
+   'BOTH PLAYERS READY!':
+   'WAITING FOR BOTH PLAYERS TO GET READY!';
+ }
+
+ if(state.stage==='maps')renderMaps();
+
+ if(state.stage==='battle'||state.stage==='gameover'){
+  renderBattle();
+ }
+}
+
+function renderMaps(){
+ const list=$('mapList');
+ list.replaceChildren();
+
+ for(const map of maps){
+  const b=document.createElement('button');
+  b.className='map';
+
+  if(state.mapPicks[player]===map.name)b.classList.add('selected');
+
+  b.disabled=state.stage!=='maps';
+
+  const img=document.createElement('img');
+  img.src=map.image;
+  img.alt=map.name;
+  img.onerror=()=>{img.style.display='none';};
+
+  const label=document.createElement('span');
+  label.textContent=map.name.toUpperCase();
+
+  b.append(img,label);
+  b.onclick=()=>socket.emit('chooseMap',map.name);
+
+  list.append(b);
+ }
+
+ for(const p of [1,2]){
+  $('mapStatus'+p).textContent=
+   `PLAYER ${p}: ${state.mapPicks[p]||'WAITING FOR MAP SELECTION'}`;
+ }
+
+ $('mapMessage').textContent=
+  state.mapPicks[1]&&state.mapPicks[2]?
+   (state.mapPicks[1]===state.mapPicks[2]?
+    'MATCHING MAPS!':
+    'THE MAPS DO NOT MATCH! SELECT THE SAME MAP!'):
+   'BOTH PLAYERS MUST SELECT THE SAME MAP!';
+
+ $('message').textContent='';
+}
+
+function makeButton(label,cls,action,disabled=false){
+ const b=document.createElement('button');
+ b.className='fightAction '+(cls||'');
+ b.textContent=label;
+ b.disabled=disabled;
+ b.onclick=action;
+ return b;
+}
+
 function renderBattle(){
  setArenaBackground();
- $('battleDetails').textContent=`${state.fighters[1].character} VS ${state.fighters[2].character} // MAP: ${state.map||''}`;
- $('roundInfo').textContent=state.stage==='gameover'?'MATCH FINISHED':`ROUND ${state.round} — BOTH PLAYERS CHOOSE BEFORE ACTIONS ARE REVEALED`;
- for(const p of [1,2]){const f=state.fighters[p];$('fighterName'+p).textContent=`PLAYER ${p}: ${f.character}`;$('stats'+p).textContent=`HP: ${f.hp}/10${f.stunned?' // STUNNED':''}${f.attackLocked?' // ATTACKS LOCKED':''}`;$('hpBar'+p).style.width=(f.hp*10)+'%';$('manaText'+p).textContent=`MANA: ${f.mana}`;$('manaBar'+p).style.width=Math.min(100,f.mana*10)+'%';const nameInput=$('name'+p);if(document.activeElement!==nameInput)nameInput.value=f.name||'';const own=p===player,box=$('actions'+p);box.replaceChildren();if(!own)continue;
-  const submitted=state.submitted[p];const canAct=state.stage==='battle'&&!submitted&&!animating&&!f.stunned;
-  box.append(makeButton('PUNCH','',()=>choose({type:'punch'}),!canAct||f.attackLocked));box.append(makeButton('BLOCK','alt',()=>choose({type:'block'}),!canAct));box.append(makeButton('MEDITATE','alt',()=>choose({type:'meditate'}),!canAct));
-  const cost=f.character==='Nova'?5:4;box.append(makeButton(`SPECIAL (${cost} MANA)`,'',()=>choose({type:'special'}),!canAct||f.mana<cost||f.attackLocked));
-  if(f.hp<=5){const used=f.usedPowers||{};if(f.character==='Theo')box.append(makeButton('SUPERPOWER','power',()=>choose({type:'power',powerId:'theoPower'}),!canAct||used.theoPower));if(f.character==='Isak'){box.append(makeButton('LOST CAR-KEY','power',()=>choose({type:'power',powerId:'lostKey'}),!canAct||used.lostKey));box.append(makeButton('TOBBE SCREAM','power',()=>choose({type:'power',powerId:'tobbeScream'}),!canAct||used.tobbeScream));}if(f.character==='Nova')box.append(makeButton('CRY','power',()=>choose({type:'power',powerId:'novaCry'}),!canAct||used.novaCry));if(f.character==='Santa'){const opponentAction=state.submitted[3-p];box.append(makeButton('EVADE AND SLAP','power',()=>choose({type:'power',powerId:'santaEvade'}),!canAct||used.santaEvade||!state.canEvade?.[p]));}}
-  if(submitted){const wait=document.createElement('div');wait.className='hint';wait.textContent='ACTION LOCKED — WAITING FOR OPPONENT';box.append(wait);}if(f.stunned){const wait=document.createElement('div');wait.className='hint';wait.textContent='STUNNED: YOUR NEXT TURN IS SKIPPED';box.append(wait);}
+
+ $('battleDetails').textContent=
+  `${state.fighters[1].character} VS ${state.fighters[2].character} // MAP: ${state.map||''}`;
+
+ $('roundInfo').textContent=
+  state.stage==='gameover'?
+   'MATCH FINISHED':
+   `ROUND ${state.round} — BOTH PLAYERS CHOOSE BEFORE ACTIONS ARE REVEALED`;
+
+ for(const p of [1,2]){
+  const f=state.fighters[p];
+
+  $('fighterName'+p).textContent=`PLAYER ${p}: ${f.character}`;
+
+  $('stats'+p).textContent=
+   `HP: ${f.hp}/10${f.stunned?' // STUNNED':''}${f.attackLocked?' // ATTACKS LOCKED':''}`;
+
+  $('hpBar'+p).style.width=(f.hp*10)+'%';
+
+  $('manaText'+p).textContent=`MANA: ${f.mana}`;
+
+  $('manaBar'+p).style.width=Math.min(100,f.mana*10)+'%';
+
+  const nameInput=$('name'+p);
+
+  if(document.activeElement!==nameInput){
+   nameInput.value=f.name||'';
+  }
+
+  const own=p===player;
+  const box=$('actions'+p);
+
+  box.replaceChildren();
+
+  if(!own)continue;
+
+  const submitted=state.submitted[p];
+
+  const canAct=
+   state.stage==='battle'&&
+   !submitted&&
+   !animating&&
+   !f.stunned;
+
+  box.append(
+   makeButton('PUNCH','',()=>choose({type:'punch'}),!canAct||f.attackLocked)
+  );
+
+  box.append(
+   makeButton('BLOCK','alt',()=>choose({type:'block'}),!canAct)
+  );
+
+  box.append(
+   makeButton('MEDITATE','alt',()=>choose({type:'meditate'}),!canAct)
+  );
+
+  const cost=f.character==='Nova'?5:4;
+
+  box.append(
+   makeButton(
+    `SPECIAL (${cost} MANA)`,
+    '',
+    ()=>choose({type:'special'}),
+    !canAct||f.mana<cost||f.attackLocked
+   )
+  );
+
+  if(f.hp<=5){
+   const used=f.usedPowers||{};
+
+   if(f.character==='Theo'){
+    box.append(
+     makeButton('SUPERPOWER','power',
+      ()=>choose({type:'power',powerId:'theoPower'}),
+      !canAct||used.theoPower)
+    );
+   }
+
+   if(f.character==='Isak'){
+    box.append(
+     makeButton('LOST CAR-KEY','power',
+      ()=>choose({type:'power',powerId:'lostKey'}),
+      !canAct||used.lostKey)
+    );
+
+    box.append(
+     makeButton('TOBBE SCREAM','power',
+      ()=>choose({type:'power',powerId:'tobbeScream'}),
+      !canAct||used.tobbeScream)
+    );
+   }
+
+   if(f.character==='Nova'){
+    box.append(
+     makeButton('CRY','power',
+      ()=>choose({type:'power',powerId:'novaCry'}),
+      !canAct||used.novaCry)
+    );
+   }
+
+   if(f.character==='Santa'){
+    box.append(
+     makeButton('EVADE AND SLAP','power',
+      ()=>choose({type:'power',powerId:'santaEvade'}),
+      !canAct||used.santaEvade||!state.canEvade?.[p])
+    );
+   }
+  }
+
+  if(submitted){
+   const wait=document.createElement('div');
+   wait.className='hint';
+   wait.textContent='ACTION LOCKED — WAITING FOR OPPONENT';
+   box.append(wait);
+  }
+
+  if(f.stunned){
+   const wait=document.createElement('div');
+   wait.className='hint';
+   wait.textContent='STUNNED: YOUR NEXT TURN IS SKIPPED';
+   box.append(wait);
+  }
  }
- $('resultLog').textContent=state.lastResult?state.lastResult.notes.join(' '):'Save both scoreboard names, then choose your action. Your opponent cannot see it until both players have chosen.';
+
+ $('resultLog').textContent=state.lastResult?
+  state.lastResult.notes.join(' '):
+  'Save both scoreboard names, then choose your action. Your opponent cannot see it until both players have chosen.';
+
  $('playAgain').classList.toggle('hidden',state.stage!=='gameover');
- if(state.stage==='gameover'){$('battle').textContent=state.winner===0?'DRAW!':`PLAYER ${state.winner} WINS!`; $('message').textContent='MATCH OVER. THE RESULT HAS BEEN SENT TO THE SCOREBOARD WHEN DATABASE SETUP IS ENABLED.';}else{$('battle').textContent='FIGHT!';$('message').textContent='';}
+
+ if(state.stage==='gameover'){
+  $('battle').textContent=
+   state.winner===0?'DRAW!':`PLAYER ${state.winner} WINS!`;
+
+  $('message').textContent='MATCH OVER. THE RESULT HAS BEEN SENT TO THE SCOREBOARD WHEN DATABASE SETUP IS ENABLED.';
+ }else{
+  $('battle').textContent='FIGHT!';
+  $('message').textContent='';
+ }
 }
-function choose(action){socket.emit('chooseAction',action);}
-$('saveName1').onclick=()=>{if(player===1)socket.emit('setPlayerName',$('name1').value);};$('saveName2').onclick=()=>{if(player===2)socket.emit('setPlayerName',$('name2').value);};
-$('playAgain').onclick=()=>{
- stopActionAudio();lastAnimationKey=null;animationDoneKey=null;winnerSoundPlayed=false;animating=false;
- $('roundMedia').classList.remove('active');socket.emit('resetGame');
+
+function choose(action){
+ socket.emit('chooseAction',action);
+}
+
+$('saveName1').onclick=()=>{
+ if(player===1)socket.emit('setPlayerName',$('name1').value);
 };
+
+$('saveName2').onclick=()=>{
+ if(player===2)socket.emit('setPlayerName',$('name2').value);
+};
+
+/* AUDIO */
+
+function stopActionAudio(){
+ if(actionAudio){
+  actionAudio.pause();
+  actionAudio.currentTime=0;
+  actionAudio=null;
+ }
+}
+
+function playActionSound(filename){
+ stopActionAudio();
+
+ return new Promise(resolve=>{
+  const candidates=assetCandidates(filename);
+  let index=0;
+  let finished=false;
+
+  function finish(){
+   if(finished)return;
+   finished=true;
+   stopActionAudio();
+   resolve();
+  }
+
+  function tryNext(){
+   if(index>=candidates.length){
+    finish();
+    return;
+   }
+
+   const audio=new Audio('/'+candidates[index]);
+   actionAudio=audio;
+   audio.volume=1;
+
+   audio.onended=finish;
+
+   audio.onerror=()=>{
+    index++;
+    tryNext();
+   };
+
+   audio.play().catch(()=>{
+    index++;
+    tryNext();
+   });
+  }
+
+  tryNext();
+
+  setTimeout(finish,30000);
+ });
+}
+
+/* VICTORY POPUP AND CONFETTI */
+
+function createConfetti(){
+ const container=$('confettiContainer');
+
+ const colours=[
+  '#ffd700',
+  '#fff600',
+  '#ff2bd6',
+  '#00f5ff',
+  '#39ff14',
+  '#ffffff',
+  '#ff8c00',
+  '#a855f7'
+ ];
+
+ for(let i=0;i<100;i++){
+  const piece=document.createElement('div');
+  piece.className='confetti-piece';
+
+  piece.style.left=Math.random()*100+'%';
+  piece.style.background=colours[Math.floor(Math.random()*colours.length)];
+  piece.style.animationDuration=(2.5+Math.random()*4)+'s';
+  piece.style.animationDelay=(Math.random()*1.5)+'s';
+  piece.style.width=(6+Math.random()*9)+'px';
+  piece.style.height=(9+Math.random()*15)+'px';
+
+  if(Math.random()>.5){
+   piece.style.borderRadius='50%';
+  }
+
+  container.append(piece);
+
+  setTimeout(()=>piece.remove(),8000);
+ }
+}
+
+function startVictoryConfetti(){
+ stopVictoryConfetti();
+
+ $('confettiContainer').replaceChildren();
+
+ createConfetti();
+
+ confettiInterval=setInterval(()=>{
+  if(!$('victoryOverlay').classList.contains('hidden')){
+   createConfetti();
+  }
+ },900);
+}
+
+function stopVictoryConfetti(){
+ if(confettiInterval){
+  clearInterval(confettiInterval);
+  confettiInterval=null;
+ }
+}
+
+async function showVictoryPopup(winnerName){
+ $('victoryOverlay').classList.remove('hidden');
+
+ $('winnerName').textContent='WAIT FOR IT...';
+ $('winnerName').style.visibility='hidden';
+
+ $('victoryContinue').classList.add('hidden');
+
+ startVictoryConfetti();
+
+ // Play the victory sound first.
+ await playActionSound('thewinner.m4a');
+
+ // Reveal the winner's entered name when the sound has finished.
+ $('winnerName').textContent=winnerName;
+ $('winnerName').style.visibility='visible';
+ $('winnerName').style.animation='none';
+
+ // Restart the reveal animation.
+ void $('winnerName').offsetWidth;
+ $('winnerName').style.animation='winnerReveal .7s ease-out both';
+
+ $('victoryContinue').classList.remove('hidden');
+}
+
+function closeVictoryPopup(){
+ $('victoryOverlay').classList.add('hidden');
+
+ stopVictoryConfetti();
+ stopActionAudio();
+
+ $('confettiContainer').replaceChildren();
+ $('winnerName').textContent='WAIT FOR IT...';
+ $('winnerName').style.visibility='visible';
+
+ $('victoryContinue').classList.add('hidden');
+}
+
+$('victoryContinue').onclick=closeVictoryPopup;
+
+/* PLAY AGAIN */
+
+$('playAgain').onclick=()=>{
+ closeVictoryPopup();
+
+ winnerSoundPlayed=false;
+ animating=false;
+ lastAnimationKey=null;
+
+ $('roundMedia').classList.remove('active');
+
+ stopActionAudio();
+
+ socket.emit('resetGame');
+};
+
+/* SOCKET EVENTS */
+
 socket.on('gameState',s=>{
- if(s.stage==='characters' && state?.stage!=='characters'){
-  lastAnimationKey=null;animationDoneKey=null;winnerSoundPlayed=false;stopActionAudio();animating=false;
- }
- state=s;render();
+ state=s;
+ render();
 });
-socket.on('gameError',message=>{$('message').textContent=message;});
-socket.on('playerDisconnected',p=>{$('message').textContent=`PLAYER ${p} DISCONNECTED. THE ROOM HAS RESET.`;});
-socket.on('connect_error',()=>{$('roomInfo').textContent='SERVER CONNECTION FAILED!';});
+
+socket.on('gameError',message=>{
+ $('message').textContent=message;
+});
+
+socket.on('playerDisconnected',p=>{
+ $('message').textContent=
+  `PLAYER ${p} DISCONNECTED. THE ROOM HAS RESET.`;
+});
+
+socket.on('connect_error',()=>{
+ $('roomInfo').textContent='SERVER CONNECTION FAILED!';
+});
+
+/* ROUND ANIMATIONS */
+
 socket.on('roundAnimation',async data=>{
- const key=`${roomCode||''}-${data.round}`;
- // Socket reconnects/state refreshes must never replay the same round twice.
- if(lastAnimationKey===key || animationDoneKey===key)return;
- lastAnimationKey=key;animating=true;stopActionAudio();
- const area=$('roundMedia');area.classList.add('active');
- $('animationTitle').textContent=`ROUND ${data.round} — ACTIONS REVEALED`;
- $('animationHint').textContent='PLAYER 1 ACTION FIRST. PLAYER 2 FOLLOWS.';
+ animating=true;
+
+ const area=$('roundMedia');
+ area.classList.add('active');
+
+ $('animationTitle').textContent=
+  `ROUND ${data.round} — ACTIONS REVEALED`;
+
+ $('animationHint').textContent=
+  'BOTH PLAYERS’ ACTIONS ARE SHOWN BELOW THE FIGHTING BOARD.';
+
  try{
-  await playMedia(1,data.actions[1]);
-  await playActionSound(data.actions[1]?.sound);
-  $('animationHint').textContent='PLAYER 1 FINISHED — PLAYER 2 ACTION.';
-  await playMedia(2,data.actions[2]);
-  await playActionSound(data.actions[2]?.sound);
-  $('animationHint').textContent='BOTH ACTIONS FINISHED.';
- }catch(error){
-  console.warn('Round animation issue:',error);
-  $('animationHint').textContent='ANIMATION FINISHED OR A MEDIA FILE COULD NOT BE PLAYED.';
+  await Promise.all([
+   playMedia(1,data.actions[1]),
+   playMedia(2,data.actions[2])
+  ]);
+ }catch(e){
+  $('animationHint').textContent=
+   'ANIMATION FINISHED OR COULD NOT BE PLAYED.';
  }
- animating=false;animationDoneKey=key;socket.emit('animationDone');
+
+ animating=false;
+
+ socket.emit('animationDone');
+
  if(state)render();
 });
 
-function playActionSound(filename){
- if(!filename)return Promise.resolve();
- stopActionAudio();
- const candidates=assetCandidates(filename);
+function playMedia(p,action){
+ $('animName'+p).textContent=
+  `${action.character}: ${action.label}`;
+
+ const holder=$('animMedia'+p);
+ holder.replaceChildren();
+
+ if(!action.asset){
+  holder.textContent=
+   action.type==='meditate'?
+   'MEDITATE — NO VIDEO OR IMAGE FOR THIS ACTION.':
+   'NO ANIMATION FILE ASSIGNED.';
+
+  return Promise.resolve();
+ }
+
  return new Promise(resolve=>{
-  let index=0,settled=false,started=false;
-  const finish=()=>{if(settled)return;settled=true;resolve();};
-  const audio=new Audio();actionAudio=audio;audio.preload='auto';
-  const tryNext=()=>{
-   if(index>=candidates.length){finish();return;}
-   audio.src=candidates[index++];audio.load();
+  let finished=false;
+
+  const finish=()=>{
+   if(finished)return;
+   finished=true;
+   resolve();
   };
-  audio.onended=finish;
-  audio.onerror=tryNext;
-  audio.oncanplay=()=>{
-   if(settled||started)return;
-   started=true;
-   const result=audio.play();
-   if(result&&typeof result.catch==='function')result.catch(err=>{
-    console.warn('Sound playback blocked:',filename,err);finish();
-   });
-  };
-  // Do not let a broken or unusually long sound hold up the round forever.
-  const timeout=setTimeout(finish,10000);
-  const originalFinish=finish;
-  // Resolve only once, and clean up the timeout.
-  const cleanupFinish=()=>{clearTimeout(timeout);originalFinish();};
-  audio.onended=cleanupFinish;
-  audio.onerror=()=>{
-   if(index<candidates.length)tryNext();
-   else cleanupFinish();
-  };
-  tryNext();
+
+  let el;
+
+  const assetPath=
+   action.asset.startsWith('/')?
+   action.asset:
+   '/'+action.asset;
+
+  if(action.mediaType==='image'){
+   el=document.createElement('img');
+   el.src=assetPath;
+   el.alt=action.label;
+
+   holder.append(el);
+
+   el.onload=()=>setTimeout(finish,2200);
+
+   el.onerror=()=>{
+    holder.textContent=`IMAGE NOT FOUND: ${action.asset}`;
+    finish();
+   };
+
+   setTimeout(finish,6000);
+  }else if(action.mediaType==='audio'){
+   el=document.createElement('audio');
+   el.src=assetPath;
+   el.autoplay=true;
+   el.controls=true;
+   el.preload='auto';
+
+   el.addEventListener('ended',finish,{once:true});
+
+   el.addEventListener('error',()=>{
+    holder.textContent=`AUDIO NOT FOUND: ${action.asset}`;
+    finish();
+   },{once:true});
+
+   holder.append(el);
+
+   const playPromise=el.play();
+
+   if(playPromise&&typeof playPromise.catch==='function'){
+    playPromise.catch(()=>{
+     $('animationHint').textContent=
+      'AUTOPLAY WAS BLOCKED — PRESS PLAY ON THE AUDIO CONTROLS.';
+    });
+   }
+
+   setTimeout(finish,14000);
+  }else{
+   el=document.createElement('video');
+   el.src=assetPath;
+   el.autoplay=true;
+   el.playsInline=true;
+   el.controls=true;
+   el.muted=true;
+   el.preload='auto';
+
+   el.addEventListener('ended',finish,{once:true});
+
+   el.addEventListener('error',()=>{
+    holder.textContent=
+     `VIDEO NOT FOUND OR CANNOT LOAD: ${action.asset}`;
+    finish();
+   },{once:true});
+
+   holder.append(el);
+
+   const playPromise=el.play();
+
+   if(playPromise&&typeof playPromise.catch==='function'){
+    playPromise.catch(()=>{
+     $('animationHint').textContent=
+      'AUTOPLAY WAS BLOCKED — PRESS PLAY ON THE VIDEO CONTROLS.';
+     el.controls=true;
+    });
+   }
+
+   setTimeout(finish,14000);
+  }
  });
 }
 
-function playMedia(p,action){
- $('animName'+p).textContent=`${action.character}: ${action.label}`;
- const holder=$('animMedia'+p);holder.replaceChildren();
- if(!action.asset){
-  holder.textContent='NO ANIMATION FILE ASSIGNED.';
-  return Promise.resolve();
+/* GAME OVER */
+
+socket.on('gameOver',()=>{
+ if(state){
+  state.stage='gameover';
+  render();
  }
- const candidates=assetCandidates(action.asset);
- return new Promise(resolve=>{
-  let index=0,settled=false,timeout=null,el=null,mediaStarted=false;
-  const finish=()=>{if(settled)return;settled=true;if(timeout)clearTimeout(timeout);resolve();};
-  const tryNext=()=>{
-   if(timeout)clearTimeout(timeout);
-   if(index>=candidates.length){
-    holder.textContent=`MEDIA NOT FOUND: ${action.asset}`;finish();return;
-   }
-   const candidate=candidates[index++];
-   if(el)el.remove();
-   if(action.mediaType==='image'){
-    el=document.createElement('img');el.alt=action.label;
-    el.onload=()=>{timeout=setTimeout(finish,2200);};
-    el.onerror=tryNext;el.src=candidate;holder.append(el);
-   }else if(action.mediaType==='audio'){
-    // Legacy media assets such as Isak's scream.m4a are audio, not video.
-    el=document.createElement('audio');el.controls=true;el.preload='auto';
-    el.onended=finish;el.onerror=tryNext;el.src=candidate;holder.append(el);
-    const promise=el.play();if(promise&&promise.catch)promise.catch(()=>{el.controls=true;$('animationHint').textContent='PRESS PLAY ON THE AUDIO PLAYER TO CONTINUE.';});
-    timeout=setTimeout(finish,12000);
-   }else{
-    el=document.createElement('video');el.autoplay=true;el.playsInline=true;
-    el.controls=false;el.muted=true;el.loop=false;el.preload='auto';
-    el.onended=finish;el.onerror=tryNext;el.onloadeddata=()=>{
-     if(mediaStarted)return;mediaStarted=true;
-     const promise=el.play();if(promise&&promise.catch)promise.catch(()=>{
-      el.controls=true;$('animationHint').textContent='AUTOPLAY BLOCKED — PRESS PLAY ON THE VIDEO.';
-     });
-    };
-    el.src=candidate;holder.append(el);
-    // Fallback if a file has no ended event or the browser cannot decode it.
-    timeout=setTimeout(finish,12000);
-   }
-  };
-  tryNext();
+
+ if(winnerSoundPlayed)return;
+
+ winnerSoundPlayed=true;
+
+ let winnerName='IT IS A DRAW!';
+
+ if(state&&state.winner&&state.winner!==0){
+  const winner=state.winner;
+
+  winnerName=
+   state.fighters?.[winner]?.name||
+   `PLAYER ${winner}`;
+ }
+
+ showVictoryPopup(winnerName);
+});
+
+/* SCOREBOARD */
+
+socket.on('scoreSaved',result=>{
+ $('scoreStatus').textContent=
+  result.saved?
+  'Scoreboard updated!':
+  (result.reason||'Scoreboard not configured yet.');
+
+ loadScores();
+});
+
+function loadScores(){
+ socket.emit('getScores',result=>{
+  const el=$('scores');
+  el.replaceChildren();
+
+  if(!result.enabled){
+   el.textContent='GLOBAL SCOREBOARD NEEDS SUPABASE SETUP.';
+
+   $('scoreStatus').textContent=
+    'The battle game works without it; persistent scores need the database configured.';
+
+   return;
+  }
+
+  if(!result.rows?.length){
+   el.textContent='NO SCORES YET — BE THE FIRST!';
+   return;
+  }
+
+  for(const row of result.rows){
+   const line=document.createElement('div');
+
+   line.innerHTML=
+    '<span></span><span></span><span></span><span></span><span></span>';
+
+   line.children[0].textContent=row.name;
+   line.children[1].textContent=`W ${row.wins}`;
+   line.children[2].textContent=`L ${row.losses}`;
+
+   const total=(row.wins||0)+(row.losses||0);
+
+   line.children[3].textContent=
+    total?`${Math.round(row.wins/total*100)}%`:'—';
+
+   line.children[4].textContent=`🔥 ${row.current_streak}`;
+
+   el.append(line);
+  }
  });
 }
-socket.on('gameOver',()=>{
- if(state){state.stage='gameover';render();}
- if(!winnerSoundPlayed){winnerSoundPlayed=true;playActionSound('thewinner.m4a');}
-});
-socket.on('scoreSaved',result=>{$('scoreStatus').textContent=result.saved?'Scoreboard updated!':(result.reason||'Scoreboard not configured yet.');loadScores();});
-function loadScores(){socket.emit('getScores',result=>{const el=$('scores');el.replaceChildren();if(!result.enabled){el.textContent='GLOBAL SCOREBOARD NEEDS SUPABASE SETUP.';$('scoreStatus').textContent='The battle game works without it; persistent scores need the database configured.';return;}if(!result.rows?.length){el.textContent='NO SCORES YET — BE THE FIRST!';return;}for(const row of result.rows){const line=document.createElement('div');line.innerHTML=`<span></span><span></span><span></span><span></span><span></span>`;line.children[0].textContent=row.name;line.children[1].textContent=`W ${row.wins}`;line.children[2].textContent=`L ${row.losses}`;const total=(row.wins||0)+(row.losses||0);line.children[3].textContent=total?`${Math.round(row.wins/total*100)}%`:'—';line.children[4].textContent=`🔥 ${row.current_streak}`;el.append(line);}});}
+
 loadScores();
+startIntroMusic();
+
 </script>
-</body></html>
+</body>
+</html>
