@@ -35,7 +35,7 @@ const MAP_BACKGROUNDS = {
 const CHARACTER_ASSETS = {
   Theo: ['theo.jpeg', 'slag.mp4', 'block.mp4', 'skalla.mp4', 'pepsi.png'],
   Connie: ['connie.png', 'connieslag.mp4', 'connieblock.mp4', 'conniespider.mp4'],
-  Isak: ['isak.png', 'isakslag.mp4', 'isakblock.mp4', 'isakskalla.mp4', 'lostkey.jpg', 'scream.mp4'],
+  Isak: ['isak.png', 'isakslag.mp4', 'isakblock.mp4', 'isakskalla.mp4', 'lostkey.jpg', 'scream.m4a'],
   Nova: ['nova.png', 'novaslag.mp4', 'novablock.mp4', 'superslap.mp4', 'cry.mp4'],
   Santa: ['santa.png', 'santaslag.mp4', 'santablock.mp4', 'rocket.mp4', 'santaevadeslap.mp4']
 };
@@ -157,7 +157,7 @@ function actionAsset(character, action, powerId) {
   const table = {
     Theo: { punch: 'slag.mp4', block: 'block.mp4', special: 'skalla.mp4', theoPower: 'pepsi.png' },
     Connie: { punch: 'connieslag.mp4', block: 'connieblock.mp4', special: 'conniespider.mp4' },
-    Isak: { punch: 'isakslag.mp4', block: 'isakblock.mp4', special: 'isakskalla.mp4', lostKey: 'lostkey.jpg', tobbeScream: 'scream.mp4' },
+    Isak: { punch: 'isakslag.mp4', block: 'isakblock.mp4', special: 'isakskalla.mp4', lostKey: 'lostkey.jpg', tobbeScream: 'scream.m4a' },
     Nova: { punch: 'novaslag.mp4', block: 'novablock.mp4', special: 'superslap.mp4', novaCry: 'cry.mp4' },
     Santa: { punch: 'santaslag.mp4', block: 'santablock.mp4', special: 'rocket.mp4', santaEvade: 'santaevadeslap.mp4' }
   };
