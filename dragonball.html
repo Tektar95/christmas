@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,6 +51,7 @@ h1 {
     font-size: 30px;
     font-weight: bold;
     margin: 15px;
+    min-height: 36px;
 }
 
 #timer {
@@ -194,15 +196,14 @@ let player = null;
 
 let gameStarted = false;
 let currentRound = 0;
-
 let activeQuestion = false;
-let answered = false;
 
 let deadline = 0;
 
 let answerTimeout = null;
-let questionTimeout = null;
+let successTimeout = null;
 let videoCheckInterval = null;
+let successToken = 0;
 
 const questions = [
     { time: 3,  correct: "Shenron", options: ["Dragon", "Green flying lizard thingy", "Shenron"] },
@@ -251,7 +252,7 @@ function startGame() {
     gameStarted = true;
     currentRound = 0;
     activeQuestion = false;
-    answered = false;
+    successToken++;
 
     document.getElementById("startScreen").style.display = "none";
     document.getElementById("overlay").style.display = "none";
@@ -270,6 +271,7 @@ function startGame() {
 
 
 // VIDEO TIME CHECK
+// All character appearances are controlled by absolute video timestamps.
 
 function checkVideoTime() {
     if (!gameStarted || !player || !player.getCurrentTime) return;
@@ -277,9 +279,10 @@ function checkVideoTime() {
     if (currentRound >= questions.length) return;
 
     const videoTime = player.getCurrentTime();
+    const nextQuestion = questions[currentRound];
 
-    // If a question is active, update its answer timer.
-    if (activeQuestion && !answered) {
+    // If a question is already visible, leave its answer timer alone.
+    if (activeQuestion) {
         const remaining = Math.max(0, (deadline - Date.now()) / 1000);
 
         document.getElementById("timer").textContent =
@@ -288,53 +291,36 @@ function checkVideoTime() {
         return;
     }
 
-    // During the one-second correct-answer animation,
-    // the next round has not started yet.
-    if (answered) {
-        const nextIndex = currentRound + 1;
-
-        if (nextIndex < questions.length) {
-            const wait = Math.max(
-                0,
-                questions[nextIndex].time - videoTime
-            );
-
-            document.getElementById("timer").textContent =
-                "Next character in " + wait.toFixed(1) + "s";
-        }
-
+    // Has the video reached the next character's timestamp?
+    if (videoTime >= nextQuestion.time) {
+        showQuestion();
         return;
     }
 
-    // IMPORTANT:
-    // currentRound always points to the next unanswered character.
-    // Its timestamp is measured from the START of the video.
-    const nextTime = questions[currentRound].time;
+    // Otherwise show the time remaining until that timestamp.
+    const wait = nextQuestion.time - videoTime;
 
-    if (videoTime >= nextTime) {
-        showQuestion();
-    } else {
-        const wait = nextTime - videoTime;
+    document.getElementById("question").textContent =
+        "Get ready for the next character!";
 
-        document.getElementById("timer").textContent =
-            "Next character in " + wait.toFixed(1) + "s";
-    }
+    document.getElementById("timer").textContent =
+        "Next character in " + wait.toFixed(1) + "s";
 }
 
 
 // SHOW QUESTION
 
 function showQuestion() {
-    if (!gameStarted || currentRound >= questions.length) return;
+    if (!gameStarted || activeQuestion || currentRound >= questions.length) return;
 
-    clearTimeout(answerTimeout);
-    answerTimeout = null;
+    // Cancel any previous success animation.
+    clearTimeout(successTimeout);
+    successTimeout = null;
+    successToken++;
 
     const q = questions[currentRound];
 
     activeQuestion = true;
-    answered = false;
-
     deadline = Date.now() + 2000;
 
     document.getElementById("question").textContent =
@@ -358,8 +344,10 @@ function showQuestion() {
         answersDiv.appendChild(button);
     });
 
+    clearTimeout(answerTimeout);
+
     answerTimeout = setTimeout(() => {
-        if (gameStarted && activeQuestion && !answered) {
+        if (gameStarted && activeQuestion) {
             loseGame("TOO SLOW!");
         }
     }, 2000);
@@ -369,7 +357,7 @@ function showQuestion() {
 // SELECT ANSWER
 
 function selectAnswer(option, button) {
-    if (!gameStarted || !activeQuestion || answered) return;
+    if (!gameStarted || !activeQuestion) return;
 
     if (Date.now() >= deadline) {
         loseGame("TOO SLOW!");
@@ -384,12 +372,11 @@ function selectAnswer(option, button) {
         return;
     }
 
-    // Correct answer: stop the answer countdown.
+    // Stop the timer and lock the current answers.
     clearTimeout(answerTimeout);
     answerTimeout = null;
 
     activeQuestion = false;
-    answered = true;
 
     button.classList.add("correct");
 
@@ -401,33 +388,34 @@ function selectAnswer(option, button) {
     document.getElementById("question").textContent = "CORRECT!";
     document.getElementById("timer").textContent = "✓";
 
-    clearTimeout(questionTimeout);
+    // Advance immediately, not one second later.
+    currentRound++;
 
-    // Keep the correct answer visible for one second.
-    questionTimeout = setTimeout(() => {
-        if (!gameStarted) return;
+    if (currentRound >= questions.length) {
+        winGame();
+        return;
+    }
 
-        document.getElementById("answers").innerHTML = "";
+    // Keep the green answer visible briefly.
+    // The video-time checker can still show the next question
+    // at its exact timestamp, without waiting for this animation.
+    const thisSuccess = ++successToken;
 
-        // Advance the round exactly once.
-        currentRound++;
+    clearTimeout(successTimeout);
 
-        // Reset answered so the next timestamp can trigger.
-        answered = false;
+    successTimeout = setTimeout(() => {
+        if (!gameStarted || thisSuccess !== successToken) return;
 
-        if (currentRound >= questions.length) {
-            winGame();
-            return;
+        // Only clear the old answer if no new question is active.
+        if (!activeQuestion) {
+            document.getElementById("answers").innerHTML = "";
         }
 
-        document.getElementById("question").textContent =
-            "Get ready for the next character!";
-
-        // The next character is now controlled by its ABSOLUTE
-        // timestamp in the video, not by the time of this answer.
-        checkVideoTime();
-
+        successTimeout = null;
     }, 1000);
+
+    // Check immediately in case the next timestamp has already passed.
+    checkVideoTime();
 }
 
 
@@ -438,7 +426,6 @@ function loseGame(message) {
 
     gameStarted = false;
     activeQuestion = false;
-    answered = true;
 
     clearAllTimers();
 
@@ -459,7 +446,7 @@ function resetGame() {
     gameStarted = false;
     currentRound = 0;
     activeQuestion = false;
-    answered = false;
+    successToken++;
 
     document.getElementById("overlay").style.display = "none";
     document.getElementById("win").style.display = "none";
@@ -477,7 +464,6 @@ function resetGame() {
 function winGame() {
     gameStarted = false;
     activeQuestion = false;
-    answered = true;
 
     clearAllTimers();
 
@@ -496,11 +482,11 @@ function winGame() {
 
 function clearAllTimers() {
     clearTimeout(answerTimeout);
-    clearTimeout(questionTimeout);
+    clearTimeout(successTimeout);
     clearInterval(videoCheckInterval);
 
     answerTimeout = null;
-    questionTimeout = null;
+    successTimeout = null;
     videoCheckInterval = null;
 }
 
@@ -530,3 +516,4 @@ function createConfetti() {
 
 </body>
 </html>
+```
