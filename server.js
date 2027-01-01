@@ -18,13 +18,24 @@ app.use(express.json());
 const PORT = process.env.PORT || 3000;
 const rooms = new Map();
 const characters = ['Theo', 'Connie', 'Isak', 'Nova', 'Santa'];
+
+// Assets may be stored beside this file or in one of these common folders.
+const ASSET_DIRS = ['', 'assets', 'images', 'videos', 'media', 'sounds', 'assets/images', 'assets/videos', 'assets/media', 'assets/sounds'];
+function findAssetPath(filename) {
+  if (!filename) return null;
+  for (const dir of ASSET_DIRS) {
+    const relative = dir ? `${dir}/${filename}` : filename;
+    if (fs.existsSync(path.join(__dirname, relative))) return relative;
+  }
+  return null;
+}
 const maps = [
-  "Zenita and Jan-Åke's House", 'Fröjered', 'Planet Plant', 'London Eye', 'Tired Isak'
+  "Zenita and Jan-Ã…ke's House", 'FrÃ¶jered', 'Planet Plant', 'London Eye', 'Tired Isak'
 ];
 // Arena image filenames match the current GitHub repository (case-sensitive).
 const MAP_BACKGROUNDS = {
-  "Zenita and Jan-Åke's House": 'zenita.jpg',
-  'Fröjered': 'frojered.png',
+  "Zenita and Jan-Ã…ke's House": 'zenita.jpg',
+  'FrÃ¶jered': 'frojered.png',
   'Planet Plant': 'planet.jpg',
   'London Eye': 'london.jpg',
   'Tired Isak': 'tiredisak.jpg' // Upload this image later; otherwise the fallback background is used.
@@ -33,17 +44,17 @@ const MAP_BACKGROUNDS = {
 // Update filenames here if you later put assets in a subfolder or rename them.
 // These are the files needed for a character to be playable, not just selectable.
 const CHARACTER_ASSETS = {
-  Theo: ['theo.jpeg', 'slag.mp4', 'block.mp4', 'skalla.mp4', 'pepsi.png'],
-  Connie: ['connie.png', 'connieslag.mp4', 'connieblock.mp4', 'conniespider.mp4'],
-  Isak: ['isak.png', 'isakslag.mp4', 'isakblock.mp4', 'isakskalla.mp4', 'lostkey.jpg', 'scream.m4a'],
-  Nova: ['nova.png', 'novaslag.mp4', 'novablock.mp4', 'superslap.mp4', 'cry.mp4'],
-  Santa: ['santa.png', 'santaslag.mp4', 'santablock.mp4', 'rocket.mp4', 'santaevadeslap.mp4']
+  Theo: ['theo.jpeg', 'slag.mp4', 'block.mp4', 'skalla.mp4', 'pepsi.png', 'meditate.jpg'],
+  Connie: ['connie.png', 'connieslag.mp4', 'connieblock.mp4', 'conniespider.mp4', 'meditate.jpg'],
+  Isak: ['isak.png', 'isakslag.mp4', 'isakblock.mp4', 'isakskalla.mp4', 'lostkey.jpg', 'scream.m4a', 'meditate.jpg'],
+  Nova: ['nova.png', 'novaslag.mp4', 'novablock.mp4', 'superslap.mp4', 'cry.mp4', 'meditate.jpg'],
+  Santa: ['santa.png', 'santaslag.mp4', 'santablock.mp4', 'rocket.mp4', 'santaevadeslap.mp4', 'meditate.jpg']
 };
 
 function assetStatus() {
   const result = {};
   for (const [name, files] of Object.entries(CHARACTER_ASSETS)) {
-    const missing = files.filter(file => !fs.existsSync(path.join(__dirname, file)));
+    const missing = files.filter(file => !findAssetPath(file));
     result[name] = { playable: missing.length === 0, missing };
   }
   return result;
@@ -77,7 +88,7 @@ function publicState(room) {
     lastResult: room.lastResult,
     winner: room.winner,
     map: room.mapPicks[1] || room.mapPicks[2] || null,
-    mapBackground: MAP_BACKGROUNDS[room.mapPicks[1] || room.mapPicks[2]] || null
+    mapBackground: findAssetPath(MAP_BACKGROUNDS[room.mapPicks[1] || room.mapPicks[2]]) || MAP_BACKGROUNDS[room.mapPicks[1] || room.mapPicks[2]] || null
   };
 }
 function updateRoom(code) {
@@ -164,10 +175,27 @@ function actionAsset(character, action, powerId) {
   if (action.type === 'power') return table[character]?.[powerId] || null;
   return table[character]?.[action.type] || null;
 }
+function actionSound(character, action, powerId) {
+  const sounds = {
+    Theo: { punch: 'theopunch.m4a', block: 'theoblock.m4a', meditate: 'theomedi.m4a', special: 'theospecial.m4a', theoPower: 'theosuper.m4a' },
+    Connie: { punch: 'Connie punch.m4a', block: 'connieblock.m4a', meditate: 'Conniemedi.m4a', special: 'conniespecial.m4a' },
+    Isak: { punch: 'isakpunch.m4a', block: 'isakblock.m4a', meditate: 'isakmedi.m4a', special: 'isakspecial.m4a' },
+    Nova: { punch: 'novapunch.m4a', block: 'novablock.m4a', meditate: 'novamedi.m4a', special: 'novaspecial.m4a', novaCry: 'novasuper.m4a' },
+    Santa: { punch: 'santapunch.m4a', block: 'santablock.m4a', meditate: 'santamedi.m4a', special: 'santaspecial.m4a', santaEvade: 'santasuper.m4a' }
+  };
+  if (!action) return null;
+  if (action.type === 'power') {
+    // Isak's Lost Car-key and Tobbe Scream have no separate mapped sound.
+    if (character === 'Isak') return null;
+    return sounds[character]?.[powerId] || null;
+  }
+  return sounds[character]?.[action.type] || null;
+}
+
 function actionLabel(action) {
   if (!action) return 'Waiting';
   if (action.type === 'power') return ({ lostKey: 'Lost Car-key', tobbeScream: 'Tobbe Scream', theoPower: 'Superpower', novaCry: 'Cry', santaEvade: 'Evade and slap' })[action.powerId] || 'Superpower';
-  return ({ punch: 'Punch', block: 'Block', meditate: 'Meditate', special: 'Special attack', skip: 'Stunned — turn skipped' })[action.type] || action.type;
+  return ({ punch: 'Punch', block: 'Block', meditate: 'Meditate', special: 'Special attack', skip: 'Stunned â€” turn skipped' })[action.type] || action.type;
 }
 function canUseAction(room, p, action) {
   const fighter = room.fighters[p];
@@ -201,7 +229,13 @@ function beginAnimation(code) {
   const actions = {};
   for (const p of [1, 2]) {
     const f = room.fighters[p], a = room.actions[p];
-    actions[p] = { character: f.character, label: actionLabel(a), type: a.type, asset: actionAsset(f.character, a.type, a.powerId), mediaType: (actionAsset(f.character, a.type, a.powerId) || '').endsWith('.png') || (actionAsset(f.character, a.type, a.powerId) || '').endsWith('.jpg') ? 'image' : 'video' };
+    const asset = a.type === 'meditate' ? 'meditate.jpg' : actionAsset(f.character, a.type, a.powerId);
+    const extension = (asset || '').split('.').pop().toLowerCase();
+    const mediaType = ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(extension) ? 'image' : ['mp4', 'webm', 'mov'].includes(extension) ? 'video' : 'audio';
+    actions[p] = {
+      character: f.character, label: actionLabel(a), type: a.type, powerId: a.powerId || null,
+      asset, mediaType, sound: actionSound(f.character, a, a.powerId)
+    };
   }
   room.animation = { actions };
   room.animationAcks = new Set();
@@ -256,7 +290,7 @@ function resolveRound(code) {
     f.usedPowers[a.powerId] = true;
     if (a.powerId === 'santaEvade') {
       // Evade cancels the opponent's selected attack/power for this exchange.
-      notes.push('Santa evaded the opponent’s attack and took no damage.');
+      notes.push('Santa evaded the opponentâ€™s attack and took no damage.');
       const dealt = hit(p, 3 - p, 2, false);
       notes.push(`Evade and slap dealt ${dealt} damage.`);
       return;
@@ -465,4 +499,4 @@ io.on('connection', socket => {
 });
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'fight-simulator' }));
-server.listen(PORT, '0.0.0.0', () => console.log(`FIGHT SIMULATOR running on port ${PORT}`));
+server.listen(PORT, '0.0.0.0', () => console.log(`EPIC FIGHT BATTLE running on port ${PORT}`));
