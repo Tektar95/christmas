@@ -51,7 +51,16 @@ h1 {
     font-size: 30px;
     font-weight: bold;
     margin: 15px;
-    min-height: 36px;
+}
+
+#characterImage {
+    display: none;
+    width: auto;
+    max-width: 90%;
+    height: 220px;
+    object-fit: contain;
+    margin: 12px auto;
+    border-radius: 12px;
 }
 
 #timer {
@@ -150,6 +159,11 @@ button:disabled { opacity: 1; }
 
     #question { font-size: 23px; }
     #timer { font-size: 23px; }
+
+    #characterImage {
+        height: 170px;
+        max-width: 95%;
+    }
 }
 </style>
 </head>
@@ -170,6 +184,10 @@ button:disabled { opacity: 1; }
 
 <div id="game">
     <div id="question">Get ready!</div>
+
+    <!-- Character picture appears here -->
+    <img id="characterImage" src="" alt="Character">
+
     <div id="timer"></div>
     <div id="answers"></div>
 </div>
@@ -206,19 +224,84 @@ let videoCheckInterval = null;
 let successToken = 0;
 
 const questions = [
-    { time: 3,  correct: "Shenron", options: ["Dragon", "Green flying lizard thingy", "Shenron"] },
-    { time: 10, correct: "Frieza", options: ["Frieza", "Freeze", "Roshi"] },
-    { time: 13, correct: "Goku", options: ["Goka", "Goku", "Gocu"] },
-    { time: 15, correct: "Krillin", options: ["KillElin", "Krillin", "Killer B"] },
-    { time: 18, correct: "Goku", options: ["Goka", "Gocu", "Goku"] },
-    { time: 22, correct: "Krillin", options: ["Killing", "Chicken", "Krillin"] },
-    { time: 24, correct: "Goku", options: ["Goga", "Goku", "Gogu"] },
-    { time: 27, correct: "Roshi", options: ["Roshi", "Yoshi", "Scooby Doo"] },
-    { time: 30, correct: "Goku", options: ["Koku", "Goku", "Ogku"] },
-    { time: 40, correct: "Piccolo", options: ["Pickyolo", "Green Pikachu", "Piccolo"] },
-    { time: 42, correct: "Gohan", options: ["Zohan", "Gohan", "Johan"] },
-    { time: 52, correct: "Vegeta", options: ["Vegeta", "Vegata", "Vegetable"] },
-    { time: 56, correct: "Chiaotzu", options: ["Sneezing sound", "Shihtzu", "Chiaotzu"] }
+    {
+        time: 3,
+        correct: "Shenron",
+        image: "shenron.png",
+        options: ["Dragon", "Green flying lizard thingy", "Shenron"]
+    },
+    {
+        time: 10,
+        correct: "Frieza",
+        image: "Frieza10.png",
+        options: ["Freeze", "Roshi", "Frieza"]
+    },
+    {
+        time: 13,
+        correct: "Goku",
+        image: "goku13.png",
+        options: ["Goka", "Gocu", "Goku"]
+    },
+    {
+        time: 15,
+        correct: "Krillin",
+        image: "Krillin15.png",
+        options: ["KillElin", "Killer B", "Krillin"]
+    },
+    {
+        time: 18,
+        correct: "Goku",
+        image: "goku18.png",
+        options: ["Goka", "Gocu", "Goku"]
+    },
+    {
+        time: 22,
+        correct: "Krillin",
+        image: "Krillin22.png",
+        options: ["Killing", "Chicken", "Krillin"]
+    },
+    {
+        time: 24,
+        correct: "Goku",
+        image: "goku24.png",
+        options: ["Goca", "Gogu", "Goku"]
+    },
+    {
+        time: 27,
+        correct: "Roshi",
+        image: "Roshi27.png",
+        options: ["Yoshi", "Luffy", "Roshi"]
+    },
+    {
+        time: 30,
+        correct: "Goku",
+        image: "goku30.png",
+        options: ["Koku", "Ogku", "Goku"]
+    },
+    {
+        time: 40,
+        correct: "Piccolo",
+        image: "piccolo40.png",
+        options: ["Pickyolo", "Green Pikachu", "Piccolo"]
+    },
+    {
+        time: 42,
+        correct: "Gohan",
+        image: "gohan42.png",
+        options: ["Zohan", "Johan", "Gohan"]
+    },
+    {
+        time: 52,
+        correct: "Vegeta",
+        image: "vegeta52.png",
+        options: ["Vegetable", "Vegata", "Vegeta"]
+    },
+    {
+        time: 56,
+        correct: "Chiaotzu",
+        image: "chiaotzu56.png",
+        options: ["Sneezing sound", "Shihtzu", "Chiaotzu"]
+    }
 ];
 
 
@@ -263,6 +346,8 @@ function startGame() {
     document.getElementById("timer").textContent = "Waiting for Shenron...";
     document.getElementById("answers").innerHTML = "";
 
+    hideCharacterImage();
+
     player.seekTo(0, true);
     player.playVideo();
 
@@ -270,8 +355,16 @@ function startGame() {
 }
 
 
+// HIDE CHARACTER IMAGE
+
+function hideCharacterImage() {
+    const img = document.getElementById("characterImage");
+    img.style.display = "none";
+    img.removeAttribute("src");
+}
+
+
 // VIDEO TIME CHECK
-// All character appearances are controlled by absolute video timestamps.
 
 function checkVideoTime() {
     if (!gameStarted || !player || !player.getCurrentTime) return;
@@ -281,7 +374,6 @@ function checkVideoTime() {
     const videoTime = player.getCurrentTime();
     const nextQuestion = questions[currentRound];
 
-    // If a question is already visible, leave its answer timer alone.
     if (activeQuestion) {
         const remaining = Math.max(0, (deadline - Date.now()) / 1000);
 
@@ -291,13 +383,11 @@ function checkVideoTime() {
         return;
     }
 
-    // Has the video reached the next character's timestamp?
     if (videoTime >= nextQuestion.time) {
         showQuestion();
         return;
     }
 
-    // Otherwise show the time remaining until that timestamp.
     const wait = nextQuestion.time - videoTime;
 
     document.getElementById("question").textContent =
@@ -308,12 +398,11 @@ function checkVideoTime() {
 }
 
 
-// SHOW QUESTION
+// SHOW QUESTION AND CHARACTER IMAGE
 
 function showQuestion() {
     if (!gameStarted || activeQuestion || currentRound >= questions.length) return;
 
-    // Cancel any previous success animation.
     clearTimeout(successTimeout);
     successTimeout = null;
     successToken++;
@@ -325,6 +414,19 @@ function showQuestion() {
 
     document.getElementById("question").textContent =
         "WHO IS THIS CHARACTER?";
+
+    // Show the correct picture for this question.
+    const img = document.getElementById("characterImage");
+
+    img.src = q.image;
+    img.alt = q.correct;
+    img.style.display = "block";
+
+    // If the image cannot be found, hide the broken image.
+    img.onerror = function() {
+        this.style.display = "none";
+        console.error("Could not load character image: " + q.image);
+    };
 
     document.getElementById("timer").textContent = "2.0s to answer";
 
@@ -372,7 +474,6 @@ function selectAnswer(option, button) {
         return;
     }
 
-    // Stop the timer and lock the current answers.
     clearTimeout(answerTimeout);
     answerTimeout = null;
 
@@ -388,7 +489,8 @@ function selectAnswer(option, button) {
     document.getElementById("question").textContent = "CORRECT!";
     document.getElementById("timer").textContent = "✓";
 
-    // Advance immediately, not one second later.
+    // Advance immediately so the next absolute video timestamp
+    // can trigger the next character.
     currentRound++;
 
     if (currentRound >= questions.length) {
@@ -396,9 +498,6 @@ function selectAnswer(option, button) {
         return;
     }
 
-    // Keep the green answer visible briefly.
-    // The video-time checker can still show the next question
-    // at its exact timestamp, without waiting for this animation.
     const thisSuccess = ++successToken;
 
     clearTimeout(successTimeout);
@@ -406,15 +505,14 @@ function selectAnswer(option, button) {
     successTimeout = setTimeout(() => {
         if (!gameStarted || thisSuccess !== successToken) return;
 
-        // Only clear the old answer if no new question is active.
         if (!activeQuestion) {
             document.getElementById("answers").innerHTML = "";
+            hideCharacterImage();
         }
 
         successTimeout = null;
     }, 1000);
 
-    // Check immediately in case the next timestamp has already passed.
     checkVideoTime();
 }
 
@@ -451,6 +549,8 @@ function resetGame() {
     document.getElementById("overlay").style.display = "none";
     document.getElementById("win").style.display = "none";
 
+    hideCharacterImage();
+
     if (player && player.pauseVideo) {
         player.pauseVideo();
     }
@@ -473,6 +573,8 @@ function winGame() {
 
     document.getElementById("game").style.display = "none";
     document.getElementById("win").style.display = "flex";
+
+    hideCharacterImage();
 
     createConfetti();
 }
