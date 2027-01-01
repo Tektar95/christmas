@@ -1,0 +1,704 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dragon Ball Z - Name That Legend!</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+    --orange: #ff8c00;
+    --yellow: #fff000;
+    --blue: #00cfff;
+    --red: #ff2222;
+    --green: #39ff14;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at center, #34205e, #090018 80%);
+    color: white;
+    font-family: 'Press Start 2P', monospace;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+main {
+    width: min(1050px, 95%);
+    margin: auto;
+    padding: 25px 0 50px;
+}
+
+h1 {
+    color: var(--yellow);
+    font-size: clamp(20px, 4vw, 36px);
+    line-height: 1.6;
+    text-shadow: 4px 4px var(--red);
+}
+
+.subtitle {
+    color: var(--blue);
+    font-size: 10px;
+    line-height: 2;
+    margin-bottom: 25px;
+}
+
+.video-container {
+    width: min(650px, 100%);
+    margin: auto;
+    border: 4px solid var(--orange);
+    box-shadow: 0 0 25px var(--orange);
+    background: black;
+}
+
+#player {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 25px 0;
+    font-size: 10px;
+    line-height: 2;
+}
+
+.info-box {
+    border: 2px solid var(--blue);
+    background: #10072b;
+    padding: 15px;
+    min-width: 140px;
+}
+
+#timer {
+    color: var(--yellow);
+    font-size: 22px;
+}
+
+#round {
+    color: var(--green);
+}
+
+#status {
+    color: var(--yellow);
+    font-size: 12px;
+    line-height: 2;
+    min-height: 30px;
+    margin: 15px 0;
+}
+
+.arena {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+    border: 3px solid var(--orange);
+    background:
+        linear-gradient(#170b38dd, #080018ee),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0 70px,
+            #ffffff0a 70px 72px
+        );
+    box-shadow: 0 0 25px #ff8c0066;
+}
+
+.arena::before {
+    content: "WHO IS IT?";
+    position: absolute;
+    top: 15px;
+    left: 0;
+    right: 0;
+    color: #ffffff55;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.answer {
+    position: absolute;
+    top: 75px;
+    width: 28%;
+    min-height: 85px;
+    padding: 12px 5px;
+    border: 3px solid var(--blue);
+    background: linear-gradient(145deg, #193c82, #090b35);
+    color: white;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(9px, 1.4vw, 13px);
+    line-height: 1.8;
+    cursor: pointer;
+    box-shadow: 0 0 15px #00cfff88;
+    animation: fall .55s ease-out both;
+    overflow-wrap: anywhere;
+}
+
+.answer:nth-child(1) { left: 3%; }
+.answer:nth-child(2) { left: 36%; }
+.answer:nth-child(3) { left: 69%; }
+
+.answer:hover:not(:disabled) {
+    border-color: var(--yellow);
+    background: #303080;
+    transform: scale(1.05);
+}
+
+.answer.correct {
+    background: var(--green);
+    border-color: white;
+    color: #071b00;
+    box-shadow: 0 0 35px var(--green);
+}
+
+.answer.wrong {
+    background: var(--red);
+}
+
+.answer:disabled {
+    cursor: default;
+}
+
+@keyframes fall {
+    from {
+        transform: translateY(-180px) rotate(-8deg);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) rotate(0);
+        opacity: 1;
+    }
+}
+
+#overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #000000ed;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.overlay-content {
+    width: min(650px, 95%);
+    padding: 35px 20px;
+    background: #14052c;
+    border: 4px solid var(--orange);
+    box-shadow: 0 0 40px var(--orange);
+}
+
+.no {
+    color: var(--red);
+    font-size: clamp(45px, 10vw, 85px);
+    text-shadow: 5px 5px white;
+    animation: shake .3s infinite;
+}
+
+.win {
+    color: var(--yellow);
+    font-size: clamp(24px, 5vw, 42px);
+    line-height: 1.7;
+    text-shadow: 4px 4px var(--red);
+}
+
+.trophy {
+    font-size: 65px;
+    margin: 20px;
+}
+
+.overlay-content p {
+    font-size: 11px;
+    line-height: 2.2;
+    color: white;
+}
+
+.game-button {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 17px;
+    border: none;
+    background: var(--green);
+    color: #090018;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    box-shadow: 5px 5px white;
+}
+
+.game-button:hover {
+    background: var(--yellow);
+}
+
+.start-button {
+    width: min(400px, 90%);
+    margin: 25px auto;
+}
+
+.confetti {
+    position: fixed;
+    top: -20px;
+    z-index: 30;
+    pointer-events: none;
+    animation: confettiFall 3s linear forwards;
+    font-size: 25px;
+}
+
+@keyframes confettiFall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+@keyframes shake {
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+}
+
+footer {
+    color: #9386b8;
+    font-size: 8px;
+    line-height: 2;
+    margin-top: 40px;
+}
+
+@media(max-width:500px) {
+    .arena {
+        height: 235px;
+    }
+
+    .answer {
+        top: 85px;
+        min-height: 100px;
+    }
+
+    .info-box {
+        min-width: 110px;
+        font-size: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<h1>DRAGON BALL Z<br>NAME THAT LEGEND!</h1>
+
+<div class="subtitle">
+    ★ TEST YOUR ANIME KNOWLEDGE ★<br>
+    REACT FAST OR LOSE!
+</div>
+
+<div class="video-container">
+    <div id="player"></div>
+</div>
+
+<button class="game-button start-button" id="startButton"
+        onclick="startGame()" disabled>
+    LOADING VIDEO...
+</button>
+
+<div class="game-info">
+    <div class="info-box">
+        NEXT NAME<br>
+        <span id="timer">2.0</span>
+    </div>
+
+    <div class="info-box">
+        ROUND<br>
+        <span id="round">0 / 13</span>
+    </div>
+
+    <div class="info-box">
+        STATUS<br>
+        <span id="score">READY</span>
+    </div>
+</div>
+
+<div id="status">
+    WAITING FOR PLAYER 1...
+</div>
+
+<div class="arena" id="arena">
+    <button class="answer" hidden></button>
+    <button class="answer" hidden></button>
+    <button class="answer" hidden></button>
+</div>
+
+<footer>
+    DRAGON BALL Z ARCADE CHALLENGE<br>
+    CAN YOU NAME THEM ALL?
+</footer>
+
+</main>
+
+<div id="overlay">
+    <div class="overlay-content">
+        <div id="overlayTitle"></div>
+        <div id="overlayText"></div>
+        <button class="game-button" onclick="retryGame()">
+            ↻ RETRY
+        </button>
+        <button class="game-button" id="nextButton"
+                onclick="goNext()" style="display:none">
+            NEXT GAME →
+        </button>
+    </div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+
+let player;
+let gameStarted = false;
+let gameEnded = false;
+let currentRound = 0;
+let activeQuestion = false;
+let deadline = 0;
+let hideTimeout = null;
+let pollInterval = null;
+let answered = false;
+
+const questions = [
+    {
+        time: 3,
+        correct: "Shenron",
+        options: ["Shenron", "Dragon", "Green flying lizard thingy"]
+    },
+    {
+        time: 10,
+        correct: "Frieza",
+        options: ["Frieza", "Freeze", "Roshi"]
+    },
+    {
+        time: 13,
+        correct: "Goku",
+        options: ["Goku", "Goka", "Gocu"]
+    },
+    {
+        time: 15,
+        correct: "Krillin",
+        options: ["Krillin", "KillElin", "Killer B"]
+    },
+    {
+        time: 18,
+        correct: "Goku",
+        options: ["Goku", "Goka", "Gocu"]
+    },
+    {
+        time: 22,
+        correct: "Krillin",
+        options: ["Krillin", "Killing", "Chicken"]
+    },
+    {
+        time: 24,
+        correct: "Goku",
+        options: ["Goku", "Goca", "Gogu"]
+    },
+    {
+        time: 27,
+        correct: "Roshi",
+        options: ["Roshi", "Yoshi", "Luffy"]
+    },
+    {
+        time: 30,
+        correct: "Goku",
+        options: ["Goku", "Koku", "Ogku"]
+    },
+    {
+        time: 40,
+        correct: "Piccolo",
+        options: ["Piccolo", "Pickyolo", "Green Pikachu"]
+    },
+    {
+        time: 42,
+        correct: "Gohan",
+        options: ["Gohan", "Zohan", "Johan"]
+    },
+    {
+        time: 52,
+        correct: "Vegeta",
+        options: ["Vegeta", "Vegetable", "Vegata"]
+    },
+    {
+        time: 56,
+        correct: "Chiaotzu",
+        options: ["Chiaotzu", "Sneezing sound", "Shihtzu"]
+    }
+];
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+        videoId: '1GYYV5a5B_o',
+        playerVars: {
+            autoplay: 0,
+            controls: 1,
+            playsinline: 1,
+            rel: 0
+        },
+        events: {
+            onReady: function() {
+                document.getElementById('startButton').disabled = false;
+                document.getElementById('startButton').textContent =
+                    "▶ START GAME";
+            }
+        }
+    });
+}
+
+function startGame() {
+    if (!player || gameStarted) return;
+
+    resetGame();
+
+    gameStarted = true;
+    document.getElementById('startButton').style.display = 'none';
+    document.getElementById('status').textContent =
+        "GET READY! THE SHOW IS STARTING!";
+
+    player.seekTo(0, true);
+    player.playVideo();
+
+    pollInterval = setInterval(checkVideoTime, 50);
+}
+
+function checkVideoTime() {
+    if (!gameStarted || gameEnded || !player) return;
+
+    const time = player.getCurrentTime();
+
+    // Trigger the next character at its video timestamp.
+    if (!activeQuestion && currentRound < questions.length) {
+        const question = questions[currentRound];
+
+        if (time >= question.time) {
+            showQuestion(question);
+        }
+    }
+
+    // Check the 2-second deadline.
+    if (activeQuestion && Date.now() >= deadline) {
+        loseGame("TOO SLOW!");
+    }
+
+    // Update countdown.
+    if (activeQuestion) {
+        const remaining = Math.max(0, (deadline - Date.now()) / 1000);
+        document.getElementById('timer').textContent =
+            remaining.toFixed(1);
+    }
+}
+
+function showQuestion(question) {
+    activeQuestion = true;
+    answered = false;
+    deadline = Date.now() + 2000;
+
+    document.getElementById('round').textContent =
+        (currentRound + 1) + " / 13";
+
+    document.getElementById('score').textContent = "PLAYING";
+    document.getElementById('status').textContent =
+        "PICK THE CORRECT CHARACTER!";
+
+    document.getElementById('timer').textContent = "2.0";
+
+    const buttons = document.querySelectorAll('.answer');
+
+    // Randomize the position of the correct answer.
+    const options = [...question.options]
+        .sort(() => Math.random() - 0.5);
+
+    buttons.forEach((button, index) => {
+        button.hidden = false;
+        button.disabled = false;
+        button.className = 'answer';
+        button.textContent = options[index];
+
+        // Restart the falling animation.
+        button.style.animation = 'none';
+        void button.offsetWidth;
+        button.style.animation = '';
+
+        button.onclick = () => selectAnswer(button, options[index]);
+    });
+}
+
+function selectAnswer(button, answer) {
+    if (!activeQuestion || answered || gameEnded) return;
+
+    if (answer !== questions[currentRound].correct) {
+        loseGame("WRONG ANSWER!");
+        return;
+    }
+
+    answered = true;
+    activeQuestion = false;
+
+    const buttons = document.querySelectorAll('.answer');
+
+    buttons.forEach(btn => {
+        btn.disabled = true;
+
+        if (btn === button) {
+            btn.classList.add('correct');
+            btn.textContent = "✓ " + answer;
+        }
+    });
+
+    document.getElementById('status').textContent =
+        "CORRECT! NICE ONE! ⚡";
+
+    document.getElementById('score').textContent = "CORRECT";
+
+    clearTimeout(hideTimeout);
+
+    hideTimeout = setTimeout(() => {
+        buttons.forEach(btn => {
+            btn.hidden = true;
+        });
+
+        currentRound++;
+
+        if (currentRound === questions.length) {
+            winGame();
+        } else {
+            document.getElementById('status').textContent =
+                "GET READY FOR THE NEXT CHARACTER!";
+        }
+
+    }, 1000);
+}
+
+function loseGame(reason) {
+    if (gameEnded) return;
+
+    gameEnded = true;
+    gameStarted = false;
+    activeQuestion = false;
+
+    clearInterval(pollInterval);
+    clearTimeout(hideTimeout);
+
+    if (player) player.pauseVideo();
+
+    document.querySelectorAll('.answer').forEach(button => {
+        button.disabled = true;
+    });
+
+    document.getElementById('timer').textContent = "0.0";
+    document.getElementById('score').textContent = "FAILED";
+
+    document.getElementById('overlayTitle').innerHTML =
+        '<div class="no">NO!!</div>';
+
+    document.getElementById('overlayText').innerHTML =
+        '<p>' + reason + '</p>' +
+        '<p>YOU HAVE FAILED THE DRAGON BALL CHALLENGE!</p>';
+
+    document.getElementById('nextButton').style.display = 'none';
+    document.getElementById('overlay').style.display = 'flex';
+}
+
+function winGame() {
+    gameEnded = true;
+    gameStarted = false;
+    activeQuestion = false;
+
+    clearInterval(pollInterval);
+
+    if (player) player.pauseVideo();
+
+    document.getElementById('timer').textContent = "✓";
+    document.getElementById('score').textContent = "WINNER!";
+    document.getElementById('status').textContent =
+        "ALL CHARACTERS IDENTIFIED!";
+
+    document.getElementById('overlayTitle').innerHTML =
+        '<div class="win">YOU WIN!</div>';
+
+    document.getElementById('overlayText').innerHTML =
+        '<div class="trophy">🏆 🏆 🏆</div>' +
+        '<p>INCREDIBLE!</p>' +
+        '<p>YOU NAMED ALL 13 CHARACTERS!</p>' +
+        '<p>YOU ARE A TRUE DRAGON BALL MASTER!</p>';
+
+    document.getElementById('nextButton').style.display = 'block';
+    document.getElementById('overlay').style.display = 'flex';
+
+    createConfetti();
+}
+
+function createConfetti() {
+    const symbols = ["🎉", "⭐", "✨", "🏆", "🐉"];
+
+    for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+
+        piece.className = 'confetti';
+        piece.textContent =
+            symbols[Math.floor(Math.random() * symbols.length)];
+
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.animationDelay = Math.random() * 2 + 's';
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => piece.remove(), 5500);
+    }
+}
+
+function resetGame() {
+    clearInterval(pollInterval);
+    clearTimeout(hideTimeout);
+
+    gameStarted = false;
+    gameEnded = false;
+    activeQuestion = false;
+    answered = false;
+    currentRound = 0;
+
+    document.querySelectorAll('.answer').forEach(button => {
+        button.hidden = true;
+        button.disabled = false;
+        button.className = 'answer';
+    });
+
+    document.getElementById('overlay').style.display = 'none';
+    document.getElementById('round').textContent = "0 / 13";
+    document.getElementById('score').textContent = "READY";
+    document.getElementById('timer').textContent = "2.0";
+    document.getElementById('status').textContent = "READY PLAYER 1!";
+}
+
+function retryGame() {
+    resetGame();
+
+    document.getElementById('startButton').style.display = 'block';
+    document.getElementById('startButton').textContent = "▶ START AGAIN";
+}
+
+function goNext() {
+    window.location.href = "start2.html";
+}
+
+</script>
+
+</body>
+</html>
+```
