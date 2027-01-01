@@ -40,7 +40,24 @@ const maps=[
  {name:'Tired Isak',image:'tiredisak.jpg'}
 ];
 let player=null,roomCode=null,state=null,animating=false;
+let lastAnimationKey=null, animationDoneKey=null, winnerSoundPlayed=false;
+let actionAudio=null;
 const $=id=>document.getElementById(id);
+
+// Try the repository root and common asset folders, in order.
+function assetCandidates(filename){
+ if(!filename)return [];
+ const clean=String(filename).replace(/^\/+/, '');
+ return [clean,`assets/${clean}`,`images/${clean}`,`videos/${clean}`,`media/${clean}`,`sounds/${clean}`,`assets/images/${clean}`,`assets/videos/${clean}`,`assets/media/${clean}`,`assets/sounds/${clean}`];
+}
+function setImageSource(img,filename){
+ const candidates=assetCandidates(filename);let index=0;
+ const tryNext=()=>{if(index>=candidates.length){img.dataset.missing='true';img.alt=(img.alt||filename)+' — FILE NOT FOUND';return;}img.src=candidates[index++];};
+ img.onerror=tryNext;tryNext();
+}
+function stopActionAudio(){
+ if(actionAudio){actionAudio.pause();actionAudio.onended=null;actionAudio.onerror=null;actionAudio.oncanplay=null;actionAudio.currentTime=0;actionAudio.removeAttribute('src');actionAudio.load();}
+}
 function show(id){
  ['lobby','characterScreen','mapScreen','battleScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
  const inBattle=id==='battleScreen'; document.body.classList.toggle('battle-background',inBattle);
@@ -59,7 +76,7 @@ function render(){if(!state)return;
  if(state.stage==='characters')show('characterScreen');if(state.stage==='maps')show('mapScreen');if(['battle','gameover'].includes(state.stage))show('battleScreen');
  if(state.stage==='characters'){
   for(const p of [1,2]){const roster=$('roster'+p);roster.replaceChildren();const own=p===player,selected=state.picks[p],locked=state.ready[p];$('chosen'+p).textContent=selected?`★ ${selected.toUpperCase()} ★`:'NO FIGHTER SELECTED';$('status'+p).textContent=locked?'PLAYER READY!':selected?'FIGHTER SELECTED':'CHOOSE YOUR FIGHTER';
-   for(const c of characters){const b=document.createElement('button');b.className='character';if(selected===c.name)b.classList.add('selected');const availability=state.availability?.[c.name]||{playable:true,missing:[]};b.disabled=!own||locked||!availability.playable||state.picks[3-p]===c.name;const img=document.createElement('img');img.src=c.image;img.alt=c.name;const label=document.createElement('span');label.textContent=c.name.toUpperCase();b.append(img,label);if(!availability.playable){const note=document.createElement('div');note.className='maintenance';note.textContent='UNDER MAINTENANCE';const missing=document.createElement('div');missing.className='maintenanceNote';missing.textContent='MISSING: '+availability.missing.join(', ');b.append(note,missing);}else{b.onclick=()=>socket.emit('chooseCharacter',c.name);}roster.append(b);}
+   for(const c of characters){const b=document.createElement('button');b.className='character';if(selected===c.name)b.classList.add('selected');const availability=state.availability?.[c.name]||{playable:true,missing:[]};b.disabled=!own||locked||!availability.playable||state.picks[3-p]===c.name;const img=document.createElement('img');img.alt=c.name;setImageSource(img,c.image);const label=document.createElement('span');label.textContent=c.name.toUpperCase();b.append(img,label);if(!availability.playable){const note=document.createElement('div');note.className='maintenance';note.textContent='UNDER MAINTENANCE';const missing=document.createElement('div');missing.className='maintenanceNote';missing.textContent='MISSING: '+availability.missing.join(', ');b.append(note,missing);}else{b.onclick=()=>socket.emit('chooseCharacter',c.name);}roster.append(b);}
    const ready=$('ready'+p);ready.classList.toggle('hidden',!own);ready.disabled=!own||!selected||locked;ready.textContent=locked?'✓ READY!':`PLAYER ${p} — READY!`;
   }
   $('message').textContent=state.ready[1]&&state.ready[2]?'BOTH PLAYERS READY!':'WAITING FOR BOTH PLAYERS TO GET READY!';
@@ -67,7 +84,7 @@ function render(){if(!state)return;
  if(state.stage==='maps')renderMaps();
  if(state.stage==='battle'||state.stage==='gameover')renderBattle();
 }
-function renderMaps(){const list=$('mapList');list.replaceChildren();for(const map of maps){const b=document.createElement('button');b.className='map';if(state.mapPicks[player]===map.name)b.classList.add('selected');b.disabled=state.stage!=='maps';const img=document.createElement('img');img.src=map.image;img.alt=map.name;img.onerror=()=>{img.style.display='none';};const label=document.createElement('span');label.textContent=map.name.toUpperCase();b.append(img,label);b.onclick=()=>socket.emit('chooseMap',map.name);list.append(b);}for(const p of [1,2])$('mapStatus'+p).textContent=`PLAYER ${p}: ${state.mapPicks[p]||'WAITING FOR MAP SELECTION'}`;$('mapMessage').textContent=state.mapPicks[1]&&state.mapPicks[2]?(state.mapPicks[1]===state.mapPicks[2]?'MATCHING MAPS!':'THE MAPS DO NOT MATCH! SELECT THE SAME MAP!'):'BOTH PLAYERS MUST SELECT THE SAME MAP!';$('message').textContent='';}
+function renderMaps(){const list=$('mapList');list.replaceChildren();for(const map of maps){const b=document.createElement('button');b.className='map';if(state.mapPicks[player]===map.name)b.classList.add('selected');b.disabled=state.stage!=='maps';const img=document.createElement('img');img.alt=map.name;setImageSource(img,map.image);img.onerror=()=>{img.style.display='none';};const label=document.createElement('span');label.textContent=map.name.toUpperCase();b.append(img,label);b.onclick=()=>socket.emit('chooseMap',map.name);list.append(b);}for(const p of [1,2])$('mapStatus'+p).textContent=`PLAYER ${p}: ${state.mapPicks[p]||'WAITING FOR MAP SELECTION'}`;$('mapMessage').textContent=state.mapPicks[1]&&state.mapPicks[2]?(state.mapPicks[1]===state.mapPicks[2]?'MATCHING MAPS!':'THE MAPS DO NOT MATCH! SELECT THE SAME MAP!'):'BOTH PLAYERS MUST SELECT THE SAME MAP!';$('message').textContent='';}
 function makeButton(label,cls,action,disabled=false){const b=document.createElement('button');b.className='fightAction '+(cls||'');b.textContent=label;b.disabled=disabled;b.onclick=action;return b;}
 function renderBattle(){
  setArenaBackground();
@@ -86,57 +103,127 @@ function renderBattle(){
 }
 function choose(action){socket.emit('chooseAction',action);}
 $('saveName1').onclick=()=>{if(player===1)socket.emit('setPlayerName',$('name1').value);};$('saveName2').onclick=()=>{if(player===2)socket.emit('setPlayerName',$('name2').value);};
-$('playAgain').onclick=()=>socket.emit('resetGame');
-socket.on('gameState',s=>{state=s;render();});
+$('playAgain').onclick=()=>{
+ stopActionAudio();lastAnimationKey=null;animationDoneKey=null;winnerSoundPlayed=false;animating=false;
+ $('roundMedia').classList.remove('active');socket.emit('resetGame');
+};
+socket.on('gameState',s=>{
+ if(s.stage==='characters' && state?.stage!=='characters'){
+  lastAnimationKey=null;animationDoneKey=null;winnerSoundPlayed=false;stopActionAudio();animating=false;
+ }
+ state=s;render();
+});
 socket.on('gameError',message=>{$('message').textContent=message;});
 socket.on('playerDisconnected',p=>{$('message').textContent=`PLAYER ${p} DISCONNECTED. THE ROOM HAS RESET.`;});
 socket.on('connect_error',()=>{$('roomInfo').textContent='SERVER CONNECTION FAILED!';});
 socket.on('roundAnimation',async data=>{
- animating=true;
- const area=$('roundMedia');
- area.classList.add('active');
+ const key=`${roomCode||''}-${data.round}`;
+ // Socket reconnects/state refreshes must never replay the same round twice.
+ if(lastAnimationKey===key || animationDoneKey===key)return;
+ lastAnimationKey=key;animating=true;stopActionAudio();
+ const area=$('roundMedia');area.classList.add('active');
  $('animationTitle').textContent=`ROUND ${data.round} — ACTIONS REVEALED`;
- $('animationHint').textContent='BOTH PLAYERS’ ACTIONS ARE SHOWN BELOW THE FIGHTING BOARD.';
- try{await Promise.all([playMedia(1,data.actions[1]),playMedia(2,data.actions[2])]);}
- catch(e){$('animationHint').textContent='ANIMATION FINISHED OR COULD NOT BE PLAYED.';}
- animating=false;
- socket.emit('animationDone');
+ $('animationHint').textContent='PLAYER 1 ACTION FIRST. PLAYER 2 FOLLOWS.';
+ try{
+  await playMedia(1,data.actions[1]);
+  await playActionSound(data.actions[1]?.sound);
+  $('animationHint').textContent='PLAYER 1 FINISHED — PLAYER 2 ACTION.';
+  await playMedia(2,data.actions[2]);
+  await playActionSound(data.actions[2]?.sound);
+  $('animationHint').textContent='BOTH ACTIONS FINISHED.';
+ }catch(error){
+  console.warn('Round animation issue:',error);
+  $('animationHint').textContent='ANIMATION FINISHED OR A MEDIA FILE COULD NOT BE PLAYED.';
+ }
+ animating=false;animationDoneKey=key;socket.emit('animationDone');
  if(state)render();
 });
-function playMedia(p,action){
- $('animName'+p).textContent=`${action.character}: ${action.label}`;
- const holder=$('animMedia'+p);
- holder.replaceChildren();
- if(!action.asset){
-  holder.textContent=action.type==='meditate'?'MEDITATE — NO VIDEO OR IMAGE FOR THIS ACTION.':'NO ANIMATION FILE ASSIGNED.';
-  return Promise.resolve();
- }
+
+function playActionSound(filename){
+ if(!filename)return Promise.resolve();
+ stopActionAudio();
+ const candidates=assetCandidates(filename);
  return new Promise(resolve=>{
-  let finished=false;
-  const finish=()=>{if(finished)return;finished=true;resolve();};
-  let el;
-  const assetPath=action.asset.startsWith('/')?action.asset:`/${action.asset}`;
-  if(action.mediaType==='image'){
-   el=document.createElement('img');el.src=assetPath;el.alt=action.label;holder.append(el);
-   el.onload=()=>setTimeout(finish,2200);
-   el.onerror=()=>{holder.textContent=`IMAGE NOT FOUND: ${action.asset}`;finish();};
-   setTimeout(finish,6000);
-  }else{
-   el=document.createElement('video');el.src=assetPath;el.autoplay=true;el.playsInline=true;
-   el.controls=true;el.muted=true;el.preload='auto';
-   el.addEventListener('ended',finish,{once:true});
-   el.addEventListener('error',()=>{holder.textContent=`VIDEO NOT FOUND OR CANNOT LOAD: ${action.asset}`;finish();},{once:true});
-   holder.append(el);
-   const playPromise=el.play();
-   if(playPromise&&typeof playPromise.catch==='function')playPromise.catch(()=>{
-    $('animationHint').textContent='AUTOPLAY WAS BLOCKED — PRESS PLAY ON THE VIDEO CONTROLS.';
-    el.controls=true;
+  let index=0,settled=false,started=false;
+  const finish=()=>{if(settled)return;settled=true;resolve();};
+  const audio=new Audio();actionAudio=audio;audio.preload='auto';
+  const tryNext=()=>{
+   if(index>=candidates.length){finish();return;}
+   audio.src=candidates[index++];audio.load();
+  };
+  audio.onended=finish;
+  audio.onerror=tryNext;
+  audio.oncanplay=()=>{
+   if(settled||started)return;
+   started=true;
+   const result=audio.play();
+   if(result&&typeof result.catch==='function')result.catch(err=>{
+    console.warn('Sound playback blocked:',filename,err);finish();
    });
-   setTimeout(finish,14000);
-  }
+  };
+  // Do not let a broken or unusually long sound hold up the round forever.
+  const timeout=setTimeout(finish,10000);
+  const originalFinish=finish;
+  // Resolve only once, and clean up the timeout.
+  const cleanupFinish=()=>{clearTimeout(timeout);originalFinish();};
+  audio.onended=cleanupFinish;
+  audio.onerror=()=>{
+   if(index<candidates.length)tryNext();
+   else cleanupFinish();
+  };
+  tryNext();
  });
 }
-socket.on('gameOver',()=>{if(state){state.stage='gameover';render();}});
+
+function playMedia(p,action){
+ $('animName'+p).textContent=`${action.character}: ${action.label}`;
+ const holder=$('animMedia'+p);holder.replaceChildren();
+ if(!action.asset){
+  holder.textContent='NO ANIMATION FILE ASSIGNED.';
+  return Promise.resolve();
+ }
+ const candidates=assetCandidates(action.asset);
+ return new Promise(resolve=>{
+  let index=0,settled=false,timeout=null,el=null,mediaStarted=false;
+  const finish=()=>{if(settled)return;settled=true;if(timeout)clearTimeout(timeout);resolve();};
+  const tryNext=()=>{
+   if(timeout)clearTimeout(timeout);
+   if(index>=candidates.length){
+    holder.textContent=`MEDIA NOT FOUND: ${action.asset}`;finish();return;
+   }
+   const candidate=candidates[index++];
+   if(el)el.remove();
+   if(action.mediaType==='image'){
+    el=document.createElement('img');el.alt=action.label;
+    el.onload=()=>{timeout=setTimeout(finish,2200);};
+    el.onerror=tryNext;el.src=candidate;holder.append(el);
+   }else if(action.mediaType==='audio'){
+    // Legacy media assets such as Isak's scream.m4a are audio, not video.
+    el=document.createElement('audio');el.controls=true;el.preload='auto';
+    el.onended=finish;el.onerror=tryNext;el.src=candidate;holder.append(el);
+    const promise=el.play();if(promise&&promise.catch)promise.catch(()=>{el.controls=true;$('animationHint').textContent='PRESS PLAY ON THE AUDIO PLAYER TO CONTINUE.';});
+    timeout=setTimeout(finish,12000);
+   }else{
+    el=document.createElement('video');el.autoplay=true;el.playsInline=true;
+    el.controls=false;el.muted=true;el.loop=false;el.preload='auto';
+    el.onended=finish;el.onerror=tryNext;el.onloadeddata=()=>{
+     if(mediaStarted)return;mediaStarted=true;
+     const promise=el.play();if(promise&&promise.catch)promise.catch(()=>{
+      el.controls=true;$('animationHint').textContent='AUTOPLAY BLOCKED — PRESS PLAY ON THE VIDEO.';
+     });
+    };
+    el.src=candidate;holder.append(el);
+    // Fallback if a file has no ended event or the browser cannot decode it.
+    timeout=setTimeout(finish,12000);
+   }
+  };
+  tryNext();
+ });
+}
+socket.on('gameOver',()=>{
+ if(state){state.stage='gameover';render();}
+ if(!winnerSoundPlayed){winnerSoundPlayed=true;playActionSound('thewinner.m4a');}
+});
 socket.on('scoreSaved',result=>{$('scoreStatus').textContent=result.saved?'Scoreboard updated!':(result.reason||'Scoreboard not configured yet.');loadScores();});
 function loadScores(){socket.emit('getScores',result=>{const el=$('scores');el.replaceChildren();if(!result.enabled){el.textContent='GLOBAL SCOREBOARD NEEDS SUPABASE SETUP.';$('scoreStatus').textContent='The battle game works without it; persistent scores need the database configured.';return;}if(!result.rows?.length){el.textContent='NO SCORES YET — BE THE FIRST!';return;}for(const row of result.rows){const line=document.createElement('div');line.innerHTML=`<span></span><span></span><span></span><span></span><span></span>`;line.children[0].textContent=row.name;line.children[1].textContent=`W ${row.wins}`;line.children[2].textContent=`L ${row.losses}`;const total=(row.wins||0)+(row.losses||0);line.children[3].textContent=total?`${Math.round(row.wins/total*100)}%`:'—';line.children[4].textContent=`🔥 ${row.current_streak}`;el.append(line);}});}
 loadScores();
