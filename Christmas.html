@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,20 +68,10 @@
             transform: scale(1.03);
         }
 
-        .skip {
-            background: #eeeeee;
-            color: #222;
-        }
-
-        .skip:hover {
-            background: #cccccc;
-            transform: scale(1.03);
-        }
-
         .continue {
             background: #d4af37;
             color: #17251b;
-            margin-top: 30px;
+            margin-top: 20px;
         }
 
         .continue:hover {
@@ -99,6 +89,24 @@
             font-size: 35px;
             margin-bottom: 15px;
         }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            font-size: 17px;
+            text-align: center;
+            margin-top: 10px;
+            outline: none;
+        }
+
+        label {
+            display: block;
+            font-size: 18px;
+            margin-top: 25px;
+            color: #f5d76e;
+        }
     </style>
 </head>
 
@@ -111,24 +119,31 @@
         <h1>Christmas Surprise!</h1>
 
         <p>
-            Before we continue, would you like to listen
-            to a special Christmas rhyme?
+            Before we continue, it's time for your first gift!
+            Here is the rhyme!
         </p>
 
         <button class="listen" onclick="playRhyme()">
-            Yes, play the rhyme!
-        </button>
-
-        <button class="skip" onclick="skipRhyme()">
-            No, thanks.
+            Play the rhyme!
         </button>
 
         <p id="message"></p>
 
         <audio id="christmasAudio" src="Vegeta.mp3"></audio>
 
+        <label for="guess">
+            Who is the Christmas gift about?
+        </label>
+
+        <input
+            type="text"
+            id="guess"
+            placeholder="Enter your guess..."
+            autocomplete="off"
+        >
+
         <button class="continue" onclick="continuePage()">
-            Continue
+            Submit Answer 🎁
         </button>
 
     </div>
@@ -141,26 +156,34 @@
             audio.currentTime = 0;
 
             audio.play().then(() => {
-                message.textContent = "Enjoy your Christmas rhyme! 🎄";
+                message.textContent =
+                    "Enjoy your Christmas rhyme! 🎄";
             }).catch(() => {
-                message.textContent = "Unable to play the audio.";
+                message.textContent =
+                    "Unable to play the audio.";
             });
         }
 
-        function skipRhyme() {
-            const audio = document.getElementById("christmasAudio");
-
-            audio.pause();
-            audio.currentTime = 0;
-
-            document.getElementById("message").textContent =
-                "No problem! Let's continue. 🎁";
-        }
-
         function continuePage() {
-            window.location.href = "russian.html";
+            const guess = document
+                .getElementById("guess")
+                .value.trim()
+                .toLowerCase();
+
+            const message = document.getElementById("message");
+
+            if (guess === "vegeta") {
+                window.location.href = "dragonball.html";
+            } else if (guess === "") {
+                message.textContent =
+                    "You need to enter a guess first! 🎁";
+            } else {
+                message.textContent =
+                    "Not quite! Listen to the rhyme again and try once more! 🎄";
+            }
         }
     </script>
 
 </body>
 </html>
+```
