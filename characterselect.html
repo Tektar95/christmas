@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FIGHT SIMULATOR — Multiplayer</title>
+<title>EPIC FIGHT BATTLE — Multiplayer</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
@@ -20,7 +20,7 @@ body.battle-background .panel { background:rgba(16,8,41,.82); backdrop-filter:bl
 </style>
 </head>
 <body>
-<header><h1>FIGHT SIMULATOR</h1><p>ONLINE MULTIPLAYER // PLAYER 1 VS PLAYER 2</p><a class="back" href="startscreen.html">← BACK TO GAME STATION</a></header>
+<header><h1>EPIC FIGHT BATTLE</h1><p>ONLINE MULTIPLAYER // FIGHT YOUR FRIEND OR FOE </p><a class="back" href="startscreen.html">← BACK TO GAME STATION</a></header>
 <main id="lobby" class="screen center"><div class="panel"><h2>MULTIPLAYER LOBBY</h2><button class="action" id="create">CREATE ROOM</button><p class="hint">OR JOIN AN EXISTING ROOM</p><input id="roomInput" maxlength="4" placeholder="ROOM CODE"><button class="action" id="join">JOIN ROOM</button><div id="roomInfo" class="hint"></div></div><div class="panel" style="margin-top:22px"><h2>GLOBAL SCOREBOARD</h2><div class="hint">PLAYER // WINS // LOSSES // WIN % // STREAK</div><div id="scores" class="scoreRows">Loading scores…</div><div id="scoreStatus" class="hint"></div></div></main>
 <main id="characterScreen" class="screen hidden"><div class="center hint" id="roomLabel"></div><div class="players"><section class="panel"><h2>PLAYER 1</h2><div class="status" id="status1"></div><div class="roster" id="roster1"></div><div class="selected-name" id="chosen1"></div><button class="ready" id="ready1">PLAYER 1 — READY!</button></section><section class="panel p2"><h2>PLAYER 2</h2><div class="status" id="status2"></div><div class="roster" id="roster2"></div><div class="selected-name" id="chosen2"></div><button class="ready" id="ready2">PLAYER 2 — READY!</button></section></div></main>
 <main id="mapScreen" class="screen hidden"><div class="panel"><h2>CHOOSE YOUR BATTLE ARENA</h2><p class="map-status" id="mapMessage">BOTH PLAYERS MUST SELECT THE SAME MAP!</p><div class="maps" id="mapList"></div><div class="map-status" id="mapStatus1"></div><div class="map-status" id="mapStatus2"></div></div></main>
