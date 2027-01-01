@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RETRO GAME STATION</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+:root{--pink:#ff2bd6;--cyan:#00f5ff;--yellow:#fff600;--green:#39ff14}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:'Press Start 2P',monospace;background:#090018;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 20%,#39106c 0,#10002c 48%,#03000b 100%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 3px,#000 4px 5px)}
+.grid{position:fixed;z-index:-1;left:-20%;right:-20%;bottom:-32%;height:65%;transform:perspective(260px) rotateX(58deg);transform-origin:top;background-image:linear-gradient(#ff2bd655 1px,transparent 1px),linear-gradient(90deg,#00f5ff55 1px,transparent 1px);background-size:45px 45px;mask-image:linear-gradient(transparent,#000)}
+main{width:min(1050px,94vw);margin:auto;padding:45px 0 65px;text-align:center}
+.kicker{color:var(--green);font-size:10px;letter-spacing:2px;text-shadow:0 0 12px var(--green);line-height:2}
+h1{font-size:clamp(25px,5vw,48px);line-height:1.45;margin:22px 0 12px;color:var(--yellow);text-shadow:4px 4px 0 #ff2bd6,0 0 24px #ff2bd6}
+.subtitle{font-size:10px;line-height:2;color:var(--cyan);margin-bottom:28px}
+.player{font-size:9px;color:#c9c4e8;line-height:2;margin-bottom:28px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;text-align:left}
+.game{display:flex;flex-direction:column;justify-content:space-between;min-height:245px;padding:24px 20px;border:3px solid var(--cyan);background:linear-gradient(145deg,#160d3b,#080018);box-shadow:7px 7px 0 #ff2bd6,0 0 22px #00f5ff55;transition:.18s;position:relative}
+.game.available:hover{transform:translate(-4px,-5px);box-shadow:11px 12px 0 var(--yellow),0 0 30px var(--pink);border-color:var(--yellow)}
+.num{font-size:10px;color:var(--pink)}
+.game h2{font-size:16px;line-height:1.8;color:#fff;text-shadow:2px 2px #ff2bd6;margin:22px 0}
+.game p{font:12px/1.8 Arial,sans-serif;color:#c9c4e8;min-height:42px}
+a.play,button.play{display:block;width:100%;text-align:center;text-decoration:none;background:var(--green);color:#090018;padding:15px 10px;font:10px 'Press Start 2P';border:0;box-shadow:4px 4px 0 #fff;transition:.15s;cursor:pointer}
+a.play:hover,button.play:hover{background:var(--yellow);transform:translate(2px,2px);box-shadow:2px 2px 0 #fff}
+.locked{filter:grayscale(1);opacity:.42;border-color:#777;box-shadow:5px 5px 0 #555}
+.locked .num,.locked h2{color:#aaa;text-shadow:none}
+.locked .play{background:#777;color:#222;box-shadow:4px 4px 0 #aaa;cursor:not-allowed}
+.completed{border-color:#39ff14;background:linear-gradient(145deg,#123b25,#071b18);box-shadow:7px 7px 0 #187b3c,0 0 22px #39ff1466}
+.completed .num{color:#8cff9d}
+.completed h2{color:#caffd2;text-shadow:2px 2px #187b3c}
+.completed p{color:#c6e8cd}
+.completed .play{background:#39ff14}
+.notice{margin:24px auto 0;color:var(--yellow);font-size:9px;line-height:2}
+footer{margin-top:42px;color:#8f82b8;font-size:8px;line-height:2}
+.blink{animation:blink 1s steps(2,start) infinite;color:var(--pink)}
+.back{display:inline-block;margin-top:25px;color:var(--cyan);font-size:9px;text-decoration:none;line-height:2}
+@keyframes blink{to{visibility:hidden}}
+@media(max-width:500px){main{padding-top:30px}.game{min-height:220px}}
+</style></head>
+<body><div class="grid"></div><main>
+<div class="kicker">★ INSERT COIN // PLAYER 1 READY ★</div>
+<h1>RETRO<br>GAME STATION</h1>
+<div class="subtitle">SELECT YOUR GAME &nbsp;·&nbsp; PRESS START &nbsp;·&nbsp; HAVE FUN</div>
+<div class="player" id="playerLabel"></div>
+<section class="games">
+<article class="game available"><span class="num">01 / QUIZ MODE</span><div><h2>ANIME<br>QUIZ</h2><p>Test your anime knowledge. How many can you get right?</p></div><a class="play" href="Animequiz.html">▶ PLAY GAME</a></article>
+<article class="game available"><span class="num">02 / HOLIDAY ADVENTURE</span><div><h2>A TINY<br>CHRISTMAS GIFT</h2><p>A festive adventure awaits. Time for some Christmas spirit!</p></div><a class="play" href="https://tektar95.github.io/julklapp/Start.html" target="_blank" rel="noopener">▶ PLAY GAME</a></article>
+<article class="game available"><span class="num">03 / QUIZ CHALLENGE</span><div><h2>ARE YOU<br>RUSSIAN?</h2><p>Try the second quiz challenge.</p></div><a class="play" href="Areyourussian.html">▶ PLAY GAME</a></article>
+<article class="game available"><span class="num">04 / VERSUS MODE</span><div><h2>EPIC FIGHT<br>BATTLE</h2><p>Choose your fighter. Challenge a friend. Only one can win!</p></div><a class="play" href="characterselect.html">▶ PLAY GAME</a></article>
+<article class="game available"><span class="num">05 / STORY MODE</span><div><h2>GAME<br>PROGRESSION</h2><p>Play the three games in order and unlock each new challenge.</p></div><a class="play" href="start1.html">▶ START PROGRESSION</a></article>
+</section>
+<footer><span class="blink">▌</span> POWERED BY NOSTALGIA <span class="blink">▌</span><br>© RETRO GAME STATION</footer>
+</main><script>document.getElementById('playerLabel').textContent='WELCOME, '+(localStorage.getItem('gameStationPlayerName')||'PLAYER')+'!';</script></body></html>
