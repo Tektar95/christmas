@@ -6,9 +6,7 @@
 <title>Dragon Ball Quiz Battle</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -23,7 +21,6 @@ body {
 h1 {
     color: orange;
     text-shadow: 3px 3px black;
-    margin-bottom: 20px;
 }
 
 #videoContainer {
@@ -42,9 +39,7 @@ h1 {
     height: 100%;
 }
 
-#startScreen {
-    margin: 20px;
-}
+#startScreen { margin: 20px; }
 
 #game {
     display: none;
@@ -82,54 +77,18 @@ h1 {
     font-weight: bold;
     cursor: pointer;
     min-width: 180px;
-    transition: transform 0.1s;
 }
 
 .answer:hover:not(:disabled) {
     transform: scale(1.08);
 }
 
-.answer.correct {
-    background: limegreen;
-}
+.answer.correct { background: limegreen; }
+.answer.wrong { background: red; }
 
-.answer.wrong {
-    background: red;
-}
+button:disabled { opacity: 1; }
 
-button:disabled {
-    opacity: 1;
-}
-
-#overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.9);
-    z-index: 10;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-}
-
-#overlay h1 {
-    font-size: 90px;
-    color: red;
-}
-
-#overlay button,
-#startButton,
-#nextButton {
-    padding: 18px 35px;
-    font-size: 24px;
-    font-weight: bold;
-    background: orange;
-    border: 3px solid white;
-    border-radius: 12px;
-    cursor: pointer;
-}
-
-#win {
+#overlay, #win {
     display: none;
     position: fixed;
     inset: 0;
@@ -140,9 +99,24 @@ button:disabled {
     flex-direction: column;
 }
 
+#overlay h1 {
+    font-size: 90px;
+    color: red;
+}
+
 #win h1 {
     color: gold;
     font-size: 60px;
+}
+
+#overlay button, #startButton, #nextButton {
+    padding: 18px 35px;
+    font-size: 24px;
+    font-weight: bold;
+    background: orange;
+    border: 3px solid white;
+    border-radius: 12px;
+    cursor: pointer;
 }
 
 #trophies {
@@ -160,15 +134,11 @@ button:disabled {
 }
 
 @keyframes fall {
-    to {
-        transform: translateY(110vh) rotate(720deg);
-    }
+    to { transform: translateY(110vh) rotate(720deg); }
 }
 
 @media (max-width: 600px) {
-    body {
-        padding: 10px;
-    }
+    body { padding: 10px; }
 
     .answer {
         min-width: 140px;
@@ -176,13 +146,8 @@ button:disabled {
         font-size: 19px;
     }
 
-    #question {
-        font-size: 23px;
-    }
-
-    #timer {
-        font-size: 23px;
-    }
+    #question { font-size: 23px; }
+    #timer { font-size: 23px; }
 }
 </style>
 </head>
@@ -197,7 +162,6 @@ button:disabled {
     <button id="startButton" onclick="startGame()">START GAME</button>
 </div>
 
-<!-- VISIBLE VIDEO -->
 <div id="videoContainer">
     <div id="player"></div>
 </div>
@@ -257,9 +221,7 @@ const questions = [
 ];
 
 
-// --------------------------------------------------
 // YOUTUBE PLAYER
-// --------------------------------------------------
 
 function onYouTubeIframeAPIReady() {
     player = new YT.Player("player", {
@@ -276,13 +238,11 @@ function onYouTubeIframeAPIReady() {
 }
 
 
-// --------------------------------------------------
 // START GAME
-// --------------------------------------------------
 
 function startGame() {
     if (!player || !player.playVideo) {
-        alert("The video is still loading. Please wait a moment!");
+        alert("The video is still loading. Please wait!");
         return;
     }
 
@@ -299,7 +259,7 @@ function startGame() {
     document.getElementById("game").style.display = "block";
 
     document.getElementById("question").textContent = "Get ready!";
-    document.getElementById("timer").textContent = "Next character in 3.0s";
+    document.getElementById("timer").textContent = "Waiting for Shenron...";
     document.getElementById("answers").innerHTML = "";
 
     player.seekTo(0, true);
@@ -309,9 +269,7 @@ function startGame() {
 }
 
 
-// --------------------------------------------------
 // VIDEO TIME CHECK
-// --------------------------------------------------
 
 function checkVideoTime() {
     if (!gameStarted || !player || !player.getCurrentTime) return;
@@ -320,8 +278,7 @@ function checkVideoTime() {
 
     const videoTime = player.getCurrentTime();
 
-    // ACTIVE QUESTION:
-    // Only this state has a losing countdown.
+    // If a question is active, update its answer timer.
     if (activeQuestion && !answered) {
         const remaining = Math.max(0, (deadline - Date.now()) / 1000);
 
@@ -331,34 +288,41 @@ function checkVideoTime() {
         return;
     }
 
-    // WAITING BETWEEN CHARACTERS:
-    // If the previous answer was correct, wait for the next timestamp.
-    // This countdown can NEVER cause a loss.
-
-    let nextQuestionIndex = currentRound;
-
+    // During the one-second correct-answer animation,
+    // the next round has not started yet.
     if (answered) {
-        nextQuestionIndex = currentRound + 1;
+        const nextIndex = currentRound + 1;
+
+        if (nextIndex < questions.length) {
+            const wait = Math.max(
+                0,
+                questions[nextIndex].time - videoTime
+            );
+
+            document.getElementById("timer").textContent =
+                "Next character in " + wait.toFixed(1) + "s";
+        }
+
+        return;
     }
 
-    if (nextQuestionIndex >= questions.length) return;
+    // IMPORTANT:
+    // currentRound always points to the next unanswered character.
+    // Its timestamp is measured from the START of the video.
+    const nextTime = questions[currentRound].time;
 
-    const nextTime = questions[nextQuestionIndex].time;
-    const timeUntilNext = Math.max(0, nextTime - videoTime);
-
-    document.getElementById("timer").textContent =
-        "Next character in " + timeUntilNext.toFixed(1) + "s";
-
-    // Only display a new question when its timestamp is reached.
-    if (!answered && videoTime >= nextTime) {
+    if (videoTime >= nextTime) {
         showQuestion();
+    } else {
+        const wait = nextTime - videoTime;
+
+        document.getElementById("timer").textContent =
+            "Next character in " + wait.toFixed(1) + "s";
     }
 }
 
 
-// --------------------------------------------------
 // SHOW QUESTION
-// --------------------------------------------------
 
 function showQuestion() {
     if (!gameStarted || currentRound >= questions.length) return;
@@ -371,7 +335,6 @@ function showQuestion() {
     activeQuestion = true;
     answered = false;
 
-    // Fresh 2-second answer countdown.
     deadline = Date.now() + 2000;
 
     document.getElementById("question").textContent =
@@ -395,7 +358,6 @@ function showQuestion() {
         answersDiv.appendChild(button);
     });
 
-    // The only timeout that can cause a loss.
     answerTimeout = setTimeout(() => {
         if (gameStarted && activeQuestion && !answered) {
             loseGame("TOO SLOW!");
@@ -404,15 +366,11 @@ function showQuestion() {
 }
 
 
-// --------------------------------------------------
 // SELECT ANSWER
-// --------------------------------------------------
 
 function selectAnswer(option, button) {
     if (!gameStarted || !activeQuestion || answered) return;
 
-    // Prevent an answer being accepted after the deadline,
-    // even if the timeout callback has not run yet.
     if (Date.now() >= deadline) {
         loseGame("TOO SLOW!");
         return;
@@ -426,12 +384,12 @@ function selectAnswer(option, button) {
         return;
     }
 
-    // Correct answer: cancel the answer countdown immediately.
+    // Correct answer: stop the answer countdown.
     clearTimeout(answerTimeout);
     answerTimeout = null;
 
-    answered = true;
     activeQuestion = false;
+    answered = true;
 
     button.classList.add("correct");
 
@@ -440,18 +398,22 @@ function selectAnswer(option, button) {
         btn.style.cursor = "default";
     });
 
-    // Immediately begin showing the waiting time to the next character.
     document.getElementById("question").textContent = "CORRECT!";
+    document.getElementById("timer").textContent = "✓";
 
-    // Remove answer buttons after one second.
     clearTimeout(questionTimeout);
 
+    // Keep the correct answer visible for one second.
     questionTimeout = setTimeout(() => {
         if (!gameStarted) return;
 
         document.getElementById("answers").innerHTML = "";
 
+        // Advance the round exactly once.
         currentRound++;
+
+        // Reset answered so the next timestamp can trigger.
+        answered = false;
 
         if (currentRound >= questions.length) {
             winGame();
@@ -461,16 +423,15 @@ function selectAnswer(option, button) {
         document.getElementById("question").textContent =
             "Get ready for the next character!";
 
-        // checkVideoTime() now counts down to the next video timestamp.
-        // There is no loss condition while waiting.
+        // The next character is now controlled by its ABSOLUTE
+        // timestamp in the video, not by the time of this answer.
+        checkVideoTime();
 
     }, 1000);
 }
 
 
-// --------------------------------------------------
 // GAME OVER
-// --------------------------------------------------
 
 function loseGame(message) {
     if (!gameStarted) return;
@@ -490,9 +451,7 @@ function loseGame(message) {
 }
 
 
-// --------------------------------------------------
 // RESTART GAME
-// --------------------------------------------------
 
 function resetGame() {
     clearAllTimers();
@@ -509,14 +468,11 @@ function resetGame() {
         player.pauseVideo();
     }
 
-    // Restart directly from the beginning.
     startGame();
 }
 
 
-// --------------------------------------------------
 // WIN GAME
-// --------------------------------------------------
 
 function winGame() {
     gameStarted = false;
@@ -536,9 +492,7 @@ function winGame() {
 }
 
 
-// --------------------------------------------------
 // CLEAR TIMERS
-// --------------------------------------------------
 
 function clearAllTimers() {
     clearTimeout(answerTimeout);
@@ -551,9 +505,7 @@ function clearAllTimers() {
 }
 
 
-// --------------------------------------------------
 // CONFETTI
-// --------------------------------------------------
 
 function createConfetti() {
     const symbols = ["🎉", "✨", "⭐", "🏆", "🐉"];
@@ -571,9 +523,7 @@ function createConfetti() {
 
         document.body.appendChild(piece);
 
-        setTimeout(() => {
-            piece.remove();
-        }, 5000);
+        setTimeout(() => piece.remove(), 5000);
     }
 }
 </script>
